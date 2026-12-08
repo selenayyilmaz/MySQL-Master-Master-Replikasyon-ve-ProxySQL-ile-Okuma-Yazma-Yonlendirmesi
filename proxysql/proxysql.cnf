@@ -1,0 +1,49 @@
+# ProxySQL servis yapılandırması (Kişi 2).
+# Sunucular, kullanıcılar ve sorgu kuralları burada DEĞİL: Kişi 1'in
+# proxysql/01_servers_users_rules.sql dosyasında; scripts/proxysql_setup.sh ile
+# admin arayüzünden yüklenir (LOAD ... TO RUNTIME / SAVE ... TO DISK).
+#
+# Not: Bu dosya yalnızca /var/lib/proxysql/proxysql.db yokken (ilk açılışta) okunur.
+
+datadir="/var/lib/proxysql"
+
+admin_variables=
+{
+    admin_credentials="admin:admin"
+    # Admin arayüzü yalnızca loopback'te: ağdan (diğer konteynerlerden/host'tan) erişilemez.
+    mysql_ifaces="127.0.0.1:6032"
+    refresh_interval=2000
+}
+
+mysql_variables=
+{
+    threads=4
+    max_connections=2048
+    interfaces="0.0.0.0:6033"
+    default_schema="information_schema"
+    server_version="8.4.0"
+    default_query_timeout=36000000
+    poll_timeout=2000
+    connect_timeout_server=3000
+    connect_timeout_server_max=10000
+    connect_retries_on_failure=10
+    commands_stats=true
+    sessions_sort=true
+
+    # --- Monitor modülü ---
+    # Kullanıcı adı/şifre scripts/proxysql_setup.sh tarafından .env'den yazılır.
+    monitor_username="monitor"
+    monitor_password="CHANGE_ME"
+    monitor_history=600000
+    monitor_connect_interval=2000
+    monitor_connect_timeout=600
+    monitor_ping_interval=2000
+    monitor_ping_timeout=1000
+    monitor_ping_max_failures=3
+    monitor_read_only_interval=1500
+    monitor_read_only_timeout=500
+    monitor_read_only_max_timeout_count=3
+    monitor_replication_lag_interval=2000
+    # Node 1 (yazıcı) okuma hostgroup'una (HG20) otomatik eklenmesin: okumalar yalnız Node 2'ye.
+    monitor_writer_is_also_reader=false
+}

@@ -1,0 +1,135 @@
+# Grup 2 - MySQL Master-Master + ProxySQL ortamı (Kişi 2: Enes Kılıç)
+#
+#   node1    172.28.0.11  MySQL Node 1 (yazıcı, read_only=0)   host: 127.0.0.1:3307
+#   node2    172.28.0.12  MySQL Node 2 (okuyucu, read_only=1)  host: 127.0.0.1:3308
+#   proxysql 172.28.0.20  ProxySQL 6033 (uygulama)             host: 127.0.0.1:6033
+#                         6032 (admin) yalnızca konteyner içi 127.0.0.1, dışarı açık değil
+#   baseline 172.28.0.30  Tek node MySQL (karşılaştırma)       host: 127.0.0.1:3309  [profile: baseline]
+#   bench    172.28.0.40  sysbench + mysql istemcisi (test istemcisi)
+#
+# Ayrıntılar: docs/ortam-plani.md, docs/kurulum.md
+
+name: vtys
+
+x-mysql-common: &mysql-common
+  image: ${MYSQL_IMAGE:-mysql:8.4}
+  environment:
+    MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?.env dosyası yok - önce 'cp .env.example .env' çalıştırın}
+    TZ: Europe/Istanbul
+  # Docker Desktop (Windows) bind mount'larında dosyalar 0777 görünür ve MySQL
+  # world-writable .cnf dosyalarını sessizce YOK SAYAR. Bu yüzden cnf'ler /cnf'ye
+  # bağlanır, açılışta conf.d'ye kopyalanıp 0644 yapılır.
+  entrypoint:
+    - bash
+    - -c
+    - |
+      shopt -s nullglob
+      for f in /cnf/*.cnf; do install -m 0644 "$$f" /etc/mysql/conf.d/; done
+      exec docker-entrypoint.sh mysqld
+  healthcheck:
+    test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+    interval: 5s
+    timeout: 5s
+    retries: 30
+    start_period: 30s
+  deploy:
+    resources:
+      limits:
+        cpus: "2"
+        memory: 2g
+  restart: unless-stopped
+
+services:
+  node1:
+    <<: *mysql-common
+    container_name: vtys-node1
+    hostname: node1
+    volumes:
+      - node1-data:/var/lib/mysql
+      - ./config/mysql/node1:/cnf:ro
+    ports:
+      - "127.0.0.1:3307:3306"
+    networks:
+      vtysnet:
+        ipv4_address: 172.28.0.11
+
+  node2:
+    <<: *mysql-common
+    container_name: vtys-node2
+    hostname: node2
+    volumes:
+      - node2-data:/var/lib/mysql
+      - ./config/mysql/node2:/cnf:ro
+    ports:
+      - "127.0.0.1:3308:3306"
+    networks:
+      vtysnet:
+        ipv4_address: 172.28.0.12
+
+  proxysql:
+    image: ${PROXYSQL_IMAGE:-proxysql/proxysql:2.7.1}
+    container_name: vtys-proxysql
+    hostname: proxysql
+    # Kalıcı volume bilerek YOK: 'docker restart' sonrası /var/lib/proxysql/proxysql.db
+    # korunur (SAVE ... TO DISK testi), 'docker compose down' sonrası proxysql.cnf'den
+    # temiz başlar ve scripts/proxysql_setup.sh yeniden çalıştırılır.
+    volumes:
+      - ./proxysql/proxysql.cnf:/etc/proxysql.cnf:ro
+    ports:
+      - "127.0.0.1:6033:6033"   # 6032 (admin) bilerek yayınlanmıyor
+    depends_on:
+      node1:
+        condition: service_healthy
+      node2:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "1"
+          memory: 512m
+    restart: unless-stopped
+    networks:
+      vtysnet:
+        ipv4_address: 172.28.0.20
+
+  baseline:
+    <<: *mysql-common
+    container_name: vtys-baseline
+    hostname: baseline
+    profiles: ["baseline"]
+    volumes:
+      - baseline-data:/var/lib/mysql
+      - ./config/mysql/baseline:/cnf:ro
+    ports:
+      - "127.0.0.1:3309:3306"
+    networks:
+      vtysnet:
+        ipv4_address: 172.28.0.30
+
+  bench:
+    build: ./config/bench
+    image: vtys-bench:latest
+    container_name: vtys-bench
+    hostname: bench
+    command: ["sleep", "infinity"]
+    deploy:
+      resources:
+        limits:
+          cpus: "2"
+          memory: 1g
+    networks:
+      vtysnet:
+        ipv4_address: 172.28.0.40
+
+networks:
+  vtysnet:
+    name: vtysnet
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24
+
+volumes:
+  node1-data:
+  node2-data:
+  baseline-data:

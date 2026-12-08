@@ -1,0 +1,12 @@
+PX-06 runtime / bellek / disk tutarlılık kontrolü - 2026-12-08 18:52:10
+TABLO                              main     disk  runtime     main<>disk  main<>runtime  SONUC
+mysql_servers                         0        0        0              0              0  TUTARLI
+mysql_users                           0        0        0              0              0  TUTARLI
+mysql_query_rules                     0        0        0              0              0  TUTARLI
+mysql_replication_hostgroups          0        0        0              0              0  TUTARLI
+global_variables                    212      212      212              0              0  TUTARLI
+
+runtime_mysql_servers:
+
+SONUÇ: PX-06 SAĞLANDI (runtime = bellek = disk)
+[2026-12-08 18:52:24] Kaydedildi: /c/Users/Monster/Desktop/vtys-proje/results/px06/20261208_185210.txt

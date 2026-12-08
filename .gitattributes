@@ -1,0 +1,11 @@
+# Betikler ve yapılandırmalar konteyner içinde (Linux) okunur: her zaman LF
+*.sh      text eol=lf
+*.sql     text eol=lf
+*.cnf     text eol=lf
+*.yml     text eol=lf
+*.py      text eol=lf
+Dockerfile text eol=lf
+.env*     text eol=lf
+*.png     binary
+*.docx    binary
+*.pdf     binary
