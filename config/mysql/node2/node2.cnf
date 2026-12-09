@@ -1,0 +1,28 @@
+# Node 2 - okuyucu (HG20), read_only=1
+# docker-compose.yml bu dosyayı /cnf altından /etc/mysql/conf.d/ içine kopyalar.
+
+[mysqld]
+# --- Kimlik ---
+server-id                      = 2
+report_host                    = node2
+
+# --- Binlog / replikasyon (master-master) ---
+log_bin                        = mysql-bin
+log_replica_updates            = ON      # karşı node'dan gelen değişiklikleri de binlog'a yaz
+sync_binlog                    = 1
+innodb_flush_log_at_trx_commit = 1
+relay_log_recovery             = ON
+
+# --- GTID (CHANGE REPLICATION SOURCE ... SOURCE_AUTO_POSITION=1 ile kullanılır) ---
+gtid_mode                      = ON
+enforce_gtid_consistency       = ON
+
+# --- Çift yönlü yazımda PRIMARY KEY çakışmasını önle ---
+# Node 1 tek (1,3,5...), Node 2 çift (2,4,6...) ID üretir
+auto_increment_increment       = 2
+auto_increment_offset          = 2
+
+# --- Okuyucu node ---
+# Normal kullanıcıların doğrudan yazmasını engeller (app_ro yazma denemesi AC-11).
+# Replikasyon SQL thread'i ve SUPER yetkili root bundan etkilenmez.
+read_only                      = ON
