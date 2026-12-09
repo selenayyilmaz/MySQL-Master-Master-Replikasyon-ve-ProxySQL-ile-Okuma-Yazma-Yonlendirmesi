@@ -9,6 +9,8 @@ Her test çalıştırmasından sonra ilgili satırı güncelleyin. Testi tekrar 
 |---|---|---|---|---|---|---|
 | 08.12.2026 | Ağ ve port kontrolü | Kişi 2 | Node'lar ve 6033 ağdan erişilebilir; 6032 ağdan kapalı | Tüm kontroller geçti | `results/network/20261208_185152.txt` | GEÇTİ |
 | 08.12.2026 | PX-06 runtime / disk tutarlılığı | Kişi 2 | main = runtime = disk | Tutarlı, ancak kural dosyası (Kişi 1) yüklenmeden önce çalıştı: sunucu/kullanıcı/kural tabloları 0 satır | `results/px06/20261208_185210.txt` | Kural dosyası yüklendikten sonra tekrarlanacak |
+| 09.12.2026 | PX-06 runtime / disk tutarlılığı (kural dosyası yüklü) | Kişi 1 | main = runtime = disk | servers 2, users 2, query_rules 2 satır; tümü TUTARLI | `results/px06/20261209_233610.txt` | GEÇTİ |
+| 09.12.2026 | PX-06 kalıcılık (`docker restart vtys-proxysql` sonrası) | Kişi 1 | Yapılandırma diskten aynen yüklenir | Restart sonrası tümü TUTARLI, iki backend ONLINE | `results/px06/20261209_233638.txt` | GEÇTİ |
 | | AC-01 Node erişimi | Kişi 2 | İki node'a test hesabıyla bağlantı kurulur | | `results/ac01/` | BEKLİYOR |
 | | AC-02 İki yönlü replikasyon | Kişi 3 | dba ile Node 2'ye yazılan kayıt Node 1'de görünür | | | BEKLİYOR |
 | | AC-03 Okuma yönlendirmesi (S1, 100 okuma) | Kişi 1 | 100 SELECT'in tamamı hostgroup 20 | | `results/rw_100/`, `results/s1_rw_routing/` | BEKLİYOR |
