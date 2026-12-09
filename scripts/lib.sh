@@ -25,6 +25,8 @@ ts()    { date '+%Y-%m-%d %H:%M:%S'; }
 stamp() { date '+%Y%m%d_%H%M%S'; }
 log()   { echo "[$(ts)] $*"; }
 die()   { echo "[$(ts)] HATA: $*" >&2; exit 1; }
+# Repo köküne göre göreli yol (sonuç dosyalarına makinenin tam yolu yazılmasın)
+rel()   { echo "${1#"$ROOT_DIR"/}"; }
 
 # ProxySQL admin (6032) yalnızca proxysql konteynerinin 127.0.0.1'inde dinler.
 # Bu yüzden istemciyi proxysql'in ağ ad alanını paylaşan geçici bir konteynerde çalıştırırız.

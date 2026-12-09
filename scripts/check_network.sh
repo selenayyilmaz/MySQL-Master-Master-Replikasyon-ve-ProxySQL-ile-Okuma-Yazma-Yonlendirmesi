@@ -46,5 +46,5 @@ exec > >(tee "$OUT") 2>&1
 
   echo; echo "SONUÇ: $([[ $fail == 0 ]] && echo 'TÜM KONTROLLER GEÇTİ' || echo 'BAŞARISIZ KONTROL VAR')"
 }
-log "Kaydedildi: $OUT"
+log "Kaydedildi: $(rel "$OUT")"
 exit $fail

@@ -28,6 +28,10 @@ fail=0
 exec > >(tee "$OUT") 2>&1
 {
   echo "PX-06 runtime / bellek / disk tutarlılık kontrolü - $(ts)"
+  # Restart kanıtı: restart sonrası çalıştırmada uptime birkaç saniye, başlangıç zamanı yeni olmalı
+  uptime=$(px_admin -N -B -e "SELECT variable_value FROM stats_mysql_global WHERE variable_name='ProxySQL_Uptime'")
+  started=$(docker inspect -f '{{.State.StartedAt}}' "$PX_CONTAINER")
+  echo "ProxySQL uptime: ${uptime} sn | konteyner başlangıcı (UTC): ${started}"
   printf '%-30s %8s %8s %8s %14s %14s  %s\n' TABLO main disk runtime "main<>disk" "main<>runtime" SONUC
   for c in "${CHECKS[@]}"; do
     t=${c%%|*}; cols=${c#*|}
@@ -55,5 +59,5 @@ exec > >(tee "$OUT") 2>&1
   echo; echo "SONUÇ: $([[ $fail == 0 ]] && echo 'PX-06 SAĞLANDI (runtime = bellek = disk)' || echo 'PX-06 FARK VAR - LOAD/SAVE eksik')"
 }
 
-log "Kaydedildi: $OUT"
+log "Kaydedildi: $(rel "$OUT")"
 exit $fail

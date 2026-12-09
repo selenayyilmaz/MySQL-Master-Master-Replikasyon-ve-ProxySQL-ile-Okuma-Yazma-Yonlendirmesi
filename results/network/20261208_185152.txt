@@ -31,4 +31,4 @@ vtys-node1: 127.0.0.1:3307->3306/tcp
 vtys-bench: 
 
 SONUÇ: TÜM KONTROLLER GEÇTİ
-[2026-12-08 18:51:56] Kaydedildi: /c/Users/Monster/Desktop/vtys-proje/results/network/20261208_185152.txt
+[2026-12-08 18:51:56] Kaydedildi: results/network/20261208_185152.txt

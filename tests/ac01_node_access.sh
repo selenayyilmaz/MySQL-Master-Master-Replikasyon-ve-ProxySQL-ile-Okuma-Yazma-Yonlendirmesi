@@ -29,5 +29,5 @@ for node in node1 node2; do
   fi
 done
 echo; echo "SONUÇ: $([[ $fail == 0 ]] && echo 'AC-01 SAĞLANDI' || echo 'AC-01 SAĞLANMADI')"
-log "Kaydedildi: $OUT"
+log "Kaydedildi: $(rel "$OUT")"
 exit $fail

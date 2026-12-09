@@ -9,4 +9,4 @@ global_variables                    212      212      212              0        
 runtime_mysql_servers:
 
 SONUÇ: PX-06 SAĞLANDI (runtime = bellek = disk)
-[2026-12-08 18:52:24] Kaydedildi: /c/Users/Monster/Desktop/vtys-proje/results/px06/20261208_185210.txt
+[2026-12-08 18:52:24] Kaydedildi: results/px06/20261208_185210.txt

@@ -42,5 +42,5 @@ if [[ "$total" -gt 0 && "$bad" == 0 ]]; then
 else
   echo "SONUÇ: AC-13 SAĞLANMADI (toplam=$total, ONLINE olmayan=$bad)"; rc=1
 fi
-log "Kaydedildi: $OUT"
+log "Kaydedildi: $(rel "$OUT")"
 exit $rc
