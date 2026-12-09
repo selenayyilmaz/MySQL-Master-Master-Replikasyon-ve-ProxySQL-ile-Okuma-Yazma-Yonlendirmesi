@@ -1,14 +1,13 @@
 # Tek node baseline (Kişi 2). Karşılaştırmanın adil olması için Node 1/Node 2
-# my.cnf'lerindeki (Kişi 3) InnoDB/binlog ayarlarıyla AYNI tutulmalı;
-# yalnızca replikasyona özgü ayarlar (read_only, auto_increment 2/x) yoktur.
+# cnf'lerindeki (Kişi 3: config/mysql/node1|node2) binlog/InnoDB ayarlarıyla AYNI.
+# Yalnızca replikasyona özgü ayarlar (read_only, auto_increment 2/x,
+# log_replica_updates, relay_log_recovery, report_host) yoktur.
+# Node cnf'leri InnoDB buffer pool / max_connections değiştirmediği için
+# burada da varsayılanlar kullanılır.
 [mysqld]
-server_id                = 99
-log_bin                  = mysql-bin
-binlog_format            = ROW
-gtid_mode                = ON
-enforce_gtid_consistency = ON
-character_set_server     = utf8mb4
-collation_server         = utf8mb4_0900_ai_ci
-default_storage_engine   = InnoDB
-innodb_buffer_pool_size  = 512M
-max_connections          = 500
+server-id                      = 99
+log_bin                        = mysql-bin
+sync_binlog                    = 1
+innodb_flush_log_at_trx_commit = 1
+gtid_mode                      = ON
+enforce_gtid_consistency       = ON
