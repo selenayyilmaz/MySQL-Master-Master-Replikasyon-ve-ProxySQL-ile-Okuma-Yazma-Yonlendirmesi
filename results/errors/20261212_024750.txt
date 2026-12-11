@@ -1,0 +1,34 @@
+Hata kodu örnekleri - 2026-12-12 02:47:50
+
+[1062] Tekrar eden e-posta (Users.email UNIQUE)
+  Bağlantı : app_rw hesabı -> node1:3306
+  Sorgu    : INSERT INTO formdb.Users (full_name, email) VALUES ('Ilk', 'hata1062@example.com'); INSERT INTO formdb.Users (full_name, email) VALUES ('Ikinci', 'hata1062@example.com');
+  Çıktı    : ERROR 1062 (23000) at line 1: Duplicate entry 'hata1062@example.com' for key 'Users.uq_users_email'
+  Beklenen=1062  Alınan=1062  GEÇTİ
+
+[1452] Olmayan kullanıcıya form ekleme (yabancı anahtar ihlali)
+  Bağlantı : app_rw hesabı -> node1:3306
+  Sorgu    : INSERT INTO formdb.Forms (owner_user_id, title) VALUES (999999999, 'Sahipsiz form');
+  Çıktı    : ERROR 1452 (23000) at line 1: Cannot add or update a child row: a foreign key constraint fails (`formdb`.`Forms`, CONSTRAINT `fk_forms_owner` FOREIGN KEY (`owner_user_id`) REFERENCES `Users` (`user_id`))
+  Beklenen=1452  Alınan=1452  GEÇTİ
+
+[1451] Formu olan kullanıcıyı silme (üst satır başka tabloda kullanımda)
+  Bağlantı : app_rw hesabı -> node1:3306
+  Sorgu    : DELETE FROM formdb.Users WHERE user_id = (SELECT owner_user_id FROM formdb.Forms ORDER BY form_id LIMIT 1);
+  Çıktı    : ERROR 1451 (23000) at line 1: Cannot delete or update a parent row: a foreign key constraint fails (`formdb`.`Forms`, CONSTRAINT `fk_forms_owner` FOREIGN KEY (`owner_user_id`) REFERENCES `Users` (`user_id`))
+  Beklenen=1451  Alınan=1451  GEÇTİ
+
+[1290] read_only Node 2'ye doğrudan yazma (CONNECTION_ADMIN yok)
+  Bağlantı : app_rw hesabı -> node2:3306
+  Sorgu    : INSERT INTO formdb.Users (full_name, email) VALUES ('Node2 yazma', 'hata1290@example.com');
+  Çıktı    : ERROR 1290 (HY000) at line 1: The MySQL server is running with the --read-only option so it cannot execute this statement
+  Beklenen=1290  Alınan=1290  GEÇTİ
+
+[1142] app_ro ile yazma denemesi (ProxySQL üzerinden, yetki yok)
+  Bağlantı : app_ro hesabı -> proxysql:6033
+  Sorgu    : INSERT INTO formdb.Users (full_name, email) VALUES ('Yetkisiz', 'hata1142@example.com');
+  Çıktı    : ERROR 1142 (42000) at line 1: INSERT command denied to user 'app_ro'@'172.28.0.20' for table 'Users'
+  Beklenen=1142  Alınan=1142  GEÇTİ
+
+SONUÇ: TÜM HATA KODLARI BEKLENDİĞİ GİBİ
+[2026-12-12 02:47:55] Kaydedildi: /c/Users/OWNER/MySQL-Master-Master-Replikasyon-ve-ProxySQL-ile-Okuma-Yazma-Yonlendirmesi/results/errors/20261212_024750.txt

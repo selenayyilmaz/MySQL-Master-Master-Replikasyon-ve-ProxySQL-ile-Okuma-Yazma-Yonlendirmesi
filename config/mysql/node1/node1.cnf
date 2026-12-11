@@ -8,6 +8,7 @@ report_host                    = node1
 
 # --- Binlog / replikasyon (master-master) ---
 log_bin                        = mysql-bin
+binlog_format                  = ROW
 log_replica_updates            = ON      # karşı node'dan gelen değişiklikleri de binlog'a yaz
 sync_binlog                    = 1
 innodb_flush_log_at_trx_commit = 1
@@ -16,6 +17,7 @@ relay_log_recovery             = ON
 # --- GTID (CHANGE REPLICATION SOURCE ... SOURCE_AUTO_POSITION=1 ile kullanılır) ---
 gtid_mode                      = ON
 enforce_gtid_consistency       = ON
+mysql_native_password          = ON
 
 # --- Çift yönlü yazımda PRIMARY KEY çakışmasını önle ---
 # Node 1 tek (1,3,5...), Node 2 çift (2,4,6...) ID üretir
