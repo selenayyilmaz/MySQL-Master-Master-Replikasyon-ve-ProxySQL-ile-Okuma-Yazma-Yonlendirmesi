@@ -1,0 +1,14 @@
+Ek performans deneyi (12.12.2026, Kişi 2)
+
+Bu klasördeki koşular standart ortamdan iki farkla, yalnızca çalışma anında yapılan değişikliklerle alınmıştır
+(repodaki yapılandırma dosyaları değiştirilmemiştir):
+  1) ProxySQL konteynerinin CPU sınırı 1'den 2'ye çıkarıldı:   docker update --cpus 2 vtys-proxysql
+  2) Node 1, HG20'ye (okuma) Node 2 ile eşit ağırlıkta eklendi (yalnızca runtime, diske kaydedilmedi):
+       INSERT INTO mysql_servers (hostgroup_id, hostname, port, max_replication_lag, weight)
+       VALUES (20, '172.28.0.11', 3306, 0, 1);
+       LOAD MYSQL SERVERS TO RUNTIME;
+İş yükleri: oltp_read_only, oltp_read_write (yazma yükü bu değişikliklerden etkilenmediği için koşulmadı).
+Diğer tüm parametreler 20261212_164129 koşusuyla aynıdır (meta.txt). Baseline karşılaştırması için
+20261212_164129/summary.csv kullanılır.
+Koşu sonrası HG20 dağılımı (stats_mysql_connection_pool): node1 2.012.899, node2 2.013.361 sorgu.
+Koşudan sonra ortam geri alındı: docker update --cpus 1 vtys-proxysql ; bash scripts/proxysql_setup.sh

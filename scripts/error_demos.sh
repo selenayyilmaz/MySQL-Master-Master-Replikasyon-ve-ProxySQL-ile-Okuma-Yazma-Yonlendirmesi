@@ -39,11 +39,11 @@ demo 1062 "Tekrar eden e-posta (Users.email UNIQUE)" \
 
 demo 1452 "Olmayan kullanıcıya form ekleme (yabancı anahtar ihlali)" \
   node1 3306 app_rw "$APP_RW_PASSWORD" \
-  "INSERT INTO ${APP_DB}.Forms (owner_user_id, title) VALUES (999999999, 'Sahipsiz form');"
+  "INSERT INTO ${APP_DB}.Forms (user_id, title) VALUES (999999999, 'Sahipsiz form');"
 
 demo 1451 "Formu olan kullanıcıyı silme (üst satır başka tabloda kullanımda)" \
   node1 3306 app_rw "$APP_RW_PASSWORD" \
-  "DELETE FROM ${APP_DB}.Users WHERE user_id = (SELECT owner_user_id FROM ${APP_DB}.Forms ORDER BY form_id LIMIT 1);"
+  "DELETE FROM ${APP_DB}.Users WHERE user_id = (SELECT user_id FROM ${APP_DB}.Forms ORDER BY form_id LIMIT 1);"
 
 demo 1290 "read_only Node 2'ye doğrudan yazma (CONNECTION_ADMIN yok)" \
   node2 3306 app_rw "$APP_RW_PASSWORD" \
@@ -54,5 +54,5 @@ demo 1142 "app_ro ile yazma denemesi (ProxySQL üzerinden, yetki yok)" \
   "INSERT INTO ${APP_DB}.Users (full_name, email) VALUES ('Yetkisiz', 'hata1142@example.com');"
 
 echo "SONUÇ: $([[ $fail == 0 ]] && echo 'TÜM HATA KODLARI BEKLENDİĞİ GİBİ' || echo 'BEKLENMEYEN SONUÇ VAR')"
-log "Kaydedildi: $OUT"
+log "Kaydedildi: $(rel "$OUT")"
 exit $fail

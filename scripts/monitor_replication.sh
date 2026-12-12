@@ -33,7 +33,7 @@ echo "örnek=$SAMPLES aralık=${INTERVAL}sn eşik=${LAG_LIMIT}sn yük=${LOAD:-yo
 if [[ "$LOAD" == "--yuk" ]]; then
   echo "Node 1'e arka planda 1000 INSERT gönderiliyor (AuditLogs, LOADTEST)"
   ( for i in $(seq 1 1000); do
-      echo "INSERT INTO ${APP_DB}.AuditLogs (user_id, action, details) VALUES (NULL, 'LOADTEST', 'monitor $i');"
+      echo "INSERT INTO ${APP_DB}.AuditLogs (user_id, action_type) SELECT MIN(user_id), 'loadtest' FROM ${APP_DB}.Users;"
     done | node_sql node1 ) &
   load_pid=$!
 fi
@@ -64,5 +64,5 @@ if [[ $fail == 0 ]]; then
 else
   echo "SONUÇ: AC-08 BAŞARISIZ (thread durmuş ya da gecikme eşiği aşıldı)"
 fi
-log "Kaydedildi: $OUT"
+log "Kaydedildi: $(rel "$OUT")"
 exit $fail

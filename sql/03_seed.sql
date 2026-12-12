@@ -15,28 +15,33 @@ SELECT CONCAT('Test Kullanici ', LPAD(n, 3, '0')),
        CONCAT('user', LPAD(n, 3, '0'), '@example.com')
 FROM seq;
 
--- İlk 10 kullanıcı birer form sahibi olur
-INSERT INTO Forms (owner_user_id, title, description)
-SELECT user_id, CONCAT('Anket ', LPAD(rn, 2, '0')), CONCAT('Sentetik test formu ', rn)
+-- İlk 10 kullanıcı birer form sahibi olur; durumlar DBR-10'daki üç değere dağıtılır
+INSERT INTO Forms (user_id, title, status)
+SELECT user_id, CONCAT('Anket ', LPAD(rn, 2, '0')),
+       ELT(1 + rn % 3, 'kapalı', 'yayında', 'taslak')
 FROM (SELECT user_id, ROW_NUMBER() OVER (ORDER BY user_id) AS rn FROM Users) u
 WHERE rn <= 10;
 
 -- (form sırası + kullanıcı sırası) 4'e tam bölünen çiftler form doldurur
-INSERT INTO Submissions (form_id, user_id)
-SELECT f.form_id, u.user_id
+INSERT INTO Submissions (form_id, status)
+SELECT f.form_id, ELT(1 + (f.rn + u.rn) % 3, 'tamamlandı', 'beklemede', 'iptal')
 FROM (SELECT form_id, ROW_NUMBER() OVER (ORDER BY form_id) AS rn FROM Forms) f
 JOIN (SELECT user_id, ROW_NUMBER() OVER (ORDER BY user_id) AS rn FROM Users) u
   ON (f.rn + u.rn) % 4 = 0;
 
 -- Her gönderim için 3 cevap
-INSERT INTO SubmissionAnswers (submission_id, question_key, answer_text)
+INSERT INTO SubmissionAnswers (submission_id, field_name, answer_value)
 SELECT s.submission_id, q.k, CONCAT('Cevap ', q.k, ' / gonderim ', s.submission_id)
 FROM Submissions s
 CROSS JOIN (SELECT 'soru1' AS k UNION ALL SELECT 'soru2' UNION ALL SELECT 'soru3') q;
 
--- Denetim kayıtları
-INSERT INTO AuditLogs (user_id, action, details)
-SELECT user_id, 'LOGIN', 'seed' FROM Users;
+-- Denetim kayıtları (DBR-11: işlemi yapan kullanıcı, işlem türü, zaman)
+INSERT INTO AuditLogs (user_id, action_type)
+SELECT user_id, 'login' FROM Users;
 
-INSERT INTO AuditLogs (user_id, action, details)
-SELECT user_id, 'SUBMIT', CONCAT('submission ', submission_id) FROM Submissions;
+-- Formu dolduran kullanıcılar için 'submit' kaydı (gönderimlerle aynı çiftler)
+INSERT INTO AuditLogs (user_id, action_type)
+SELECT u.user_id, 'submit'
+FROM (SELECT form_id, ROW_NUMBER() OVER (ORDER BY form_id) AS rn FROM Forms) f
+JOIN (SELECT user_id, ROW_NUMBER() OVER (ORDER BY user_id) AS rn FROM Users) u
+  ON (f.rn + u.rn) % 4 = 0;

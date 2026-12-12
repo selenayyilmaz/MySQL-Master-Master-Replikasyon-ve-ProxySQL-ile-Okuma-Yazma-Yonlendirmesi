@@ -1,0 +1,18 @@
+zaman,asama,tip,sonuc,yanit_host,sure_ms,hata
+2026-12-12 17:20:21,normal,okuma,OK,node2,221,
+2026-12-12 17:20:21,normal,yazma,OK,node1,223,
+2026-12-12 17:20:23,normal,okuma,OK,node2,240,
+2026-12-12 17:20:23,normal,yazma,OK,node1,240,
+2026-12-12 17:20:24,normal,okuma,OK,node2,224,
+2026-12-12 17:20:25,normal,yazma,OK,node1,223,
+2026-12-12 17:20:49,node2_kapali,okuma,HATA,,20073,""
+2026-12-12 17:20:50,node2_kapali,yazma,OK,node1,223,
+2026-12-12 17:21:02,node2_kapali,okuma,HATA,,10211,"ERROR 9001 (HY000) at line 1: Max connect timeout reached while reaching hostgroup 20 after 10000ms"
+2026-12-12 17:21:02,node2_kapali,yazma,OK,node1,222,
+2026-12-12 17:21:08,geri_donus,okuma,OK,node2,3738,
+2026-12-12 17:21:08,sonrasi,okuma,OK,node2,230,
+2026-12-12 17:21:08,sonrasi,yazma,OK,node1,230,
+2026-12-12 17:21:10,sonrasi,okuma,OK,node2,221,
+2026-12-12 17:21:10,sonrasi,yazma,OK,node1,230,
+2026-12-12 17:21:11,sonrasi,okuma,OK,node2,228,
+2026-12-12 17:21:12,sonrasi,yazma,OK,node1,220,

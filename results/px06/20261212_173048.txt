@@ -1,0 +1,19 @@
+PX-06 runtime / bellek / disk tutarlılık kontrolü - 2026-12-12 17:30:48
+ProxySQL uptime: 696 sn | konteyner başlangıcı (UTC): 2026-12-12T14:19:11.812663463Z
+TABLO                              main     disk  runtime     main<>disk  main<>runtime  SONUC
+mysql_servers                         2        2        2              0              0  TUTARLI
+mysql_users                           2        2        2              0              0  TUTARLI
+mysql_query_rules                     2        2        2              0              0  TUTARLI
+mysql_replication_hostgroups          0        0        0              0              0  TUTARLI
+global_variables                    212      212      212              0              0  TUTARLI
+
+runtime_mysql_servers:
++--------------+-------------+------+--------+--------+
+| hostgroup_id | hostname    | port | status | weight |
++--------------+-------------+------+--------+--------+
+| 10           | 172.28.0.11 | 3306 | ONLINE | 1      |
+| 20           | 172.28.0.12 | 3306 | ONLINE | 1      |
++--------------+-------------+------+--------+--------+
+
+SONUÇ: PX-06 SAĞLANDI (runtime = bellek = disk)
+[2026-12-12 17:31:00] Kaydedildi: results/px06/20261212_173048.txt

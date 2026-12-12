@@ -96,5 +96,5 @@ fi
 
 echo
 echo "GENEL SONUÇ: $([[ $fail == 0 ]] && echo 'AC-02, AC-05, AC-08 SAĞLANDI' || echo 'BAŞARISIZ KONTROL VAR')"
-log "Kaydedildi: $OUT"
+log "Kaydedildi: $(rel "$OUT")"
 exit $fail
