@@ -1,0 +1,18 @@
+Replikasyon gecikme izleme - 2026-12-12 17:45:20
+örnek=5 aralık=1sn eşik=2sn yük=yok
+
+ZAMAN                NODE   IO    SQL   GECIKME_SN   SONUC
+2026-12-12 17:45:20  node1  Yes   Yes   0            GEÇTİ
+2026-12-12 17:45:21  node2  Yes   Yes   0            GEÇTİ
+2026-12-12 17:45:22  node1  Yes   Yes   0            GEÇTİ
+2026-12-12 17:45:22  node2  Yes   Yes   0            GEÇTİ
+2026-12-12 17:45:24  node1  Yes   Yes   0            GEÇTİ
+2026-12-12 17:45:24  node2  Yes   Yes   0            GEÇTİ
+2026-12-12 17:45:25  node1  Yes   Yes   0            GEÇTİ
+2026-12-12 17:45:25  node2  Yes   Yes   0            GEÇTİ
+2026-12-12 17:45:27  node1  Yes   Yes   0            GEÇTİ
+2026-12-12 17:45:27  node2  Yes   Yes   0            GEÇTİ
+
+En yüksek gecikme: 0 sn (eşik 2 sn)
+SONUÇ: AC-08 SAĞLANDI (IO/SQL çalışıyor, gecikme eşik içinde)
+[2026-12-12 17:45:28] Kaydedildi: results/replication/20261212_174520.log

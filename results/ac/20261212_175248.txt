@@ -1,0 +1,75 @@
+Test kanıtları - 2026-12-12 17:52:48
+
+=== AC-02: dba ile Node 2'ye yazma, Node 1'de görünme ===
+Sorgu (dba @ node2): INSERT INTO formdb.Users (full_name, email) VALUES ('AC02 Deneme', 'ac02_20261212_175248@example.com');
+Yazma Node 2'de başarılı (1290 hatası yok).
+Node 2 kaydı:
++---------+-------------+----------------------------------+
+| user_id | full_name   | email                            |
++---------+-------------+----------------------------------+
+|     534 | AC02 Deneme | ac02_20261212_175248@example.com |
++---------+-------------+----------------------------------+
+Node 1 kaydı:
++---------+-------------+----------------------------------+
+| user_id | full_name   | email                            |
++---------+-------------+----------------------------------+
+|     534 | AC02 Deneme | ac02_20261212_175248@example.com |
++---------+-------------+----------------------------------+
+AC-02 SONUÇ: GEÇTİ (kayıt Node 1'de göründü, Node 2'den gelen ID çift sayıdır)
+
+=== AC-05: satır sayısı ve CHECKSUM TABLE (node1 = node2) ===
+TABLO                node1      node2      SONUC
+Users                254        254        GEÇTİ
+Forms                10         10         GEÇTİ
+Submissions          125        125        GEÇTİ
+SubmissionAnswers    375        375        GEÇTİ
+AuditLogs            1175       1175       GEÇTİ
+
+CHECKSUM TABLE node1:
+formdb.Users	3353062363
+formdb.Forms	3795484390
+formdb.Submissions	2956110718
+formdb.SubmissionAnswers	4118440751
+formdb.AuditLogs	1305938066
+CHECKSUM TABLE node2:
+formdb.Users	3353062363
+formdb.Forms	3795484390
+formdb.Submissions	2956110718
+formdb.SubmissionAnswers	4118440751
+formdb.AuditLogs	1305938066
+AC-05 SONUÇ: GEÇTİ (satır sayıları ve checksum'lar aynı)
+
+=== AC-08: replikasyon gecikme logu (yük altında) ===
+Replikasyon gecikme izleme - 2026-12-12 17:52:53
+örnek=10 aralık=1sn eşik=2sn yük=--yuk
+Node 1'e arka planda 1000 INSERT gönderiliyor (AuditLogs, LOADTEST)
+
+ZAMAN                NODE   IO    SQL   GECIKME_SN   SONUC
+2026-12-12 17:52:54  node1  Yes   Yes   0            GEÇTİ
+2026-12-12 17:52:54  node2  Yes   Yes   0            GEÇTİ
+2026-12-12 17:52:55  node1  Yes   Yes   0            GEÇTİ
+2026-12-12 17:52:55  node2  Yes   Yes   0            GEÇTİ
+2026-12-12 17:52:57  node1  Yes   Yes   0            GEÇTİ
+2026-12-12 17:52:57  node2  Yes   Yes   0            GEÇTİ
+2026-12-12 17:52:58  node1  Yes   Yes   0            GEÇTİ
+2026-12-12 17:52:58  node2  Yes   Yes   0            GEÇTİ
+2026-12-12 17:53:00  node1  Yes   Yes   0            GEÇTİ
+2026-12-12 17:53:00  node2  Yes   Yes   0            GEÇTİ
+2026-12-12 17:53:01  node1  Yes   Yes   0            GEÇTİ
+2026-12-12 17:53:02  node2  Yes   Yes   0            GEÇTİ
+2026-12-12 17:53:03  node1  Yes   Yes   0            GEÇTİ
+2026-12-12 17:53:03  node2  Yes   Yes   0            GEÇTİ
+2026-12-12 17:53:04  node1  Yes   Yes   0            GEÇTİ
+2026-12-12 17:53:05  node2  Yes   Yes   0            GEÇTİ
+2026-12-12 17:53:06  node1  Yes   Yes   0            GEÇTİ
+2026-12-12 17:53:06  node2  Yes   Yes   0            GEÇTİ
+2026-12-12 17:53:07  node1  Yes   Yes   0            GEÇTİ
+2026-12-12 17:53:08  node2  Yes   Yes   0            GEÇTİ
+
+En yüksek gecikme: 0 sn (eşik 2 sn)
+SONUÇ: AC-08 SAĞLANDI (IO/SQL çalışıyor, gecikme eşik içinde)
+[2026-12-12 17:53:09] Kaydedildi: results/replication/20261212_175253.log
+AC-08 SONUÇ: GEÇTİ
+
+GENEL SONUÇ: AC-02, AC-05, AC-08 SAĞLANDI
+[2026-12-12 17:53:09] Kaydedildi: results/ac/20261212_175248.txt

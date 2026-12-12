@@ -111,4 +111,4 @@ run_target() {
 
 log "Performans testi başlıyor -> $RUN_DIR"
 for target in $TARGETS; do run_target "$target"; done
-log "Bitti. Analiz için:  python tests/perf/analyze.py \"$RUN_DIR\""
+log "Bitti. Analiz için:  python tests/perf/analyze.py \"$(rel "$RUN_DIR")\""

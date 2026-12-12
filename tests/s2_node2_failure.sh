@@ -102,4 +102,4 @@ node_sql node2 -e "SHOW REPLICA STATUS\G" > "$DIR/node2_replica_status.txt" 2>&1
   echo "Replikasyon (node2, geri dönüş sonrası):"
   grep -E 'Replica_IO_Running|Replica_SQL_Running:|Seconds_Behind_Source|Last_.*Error:' "$DIR/node2_replica_status.txt" || echo "  (replikasyon bilgisi yok)"
 } | tee "$DIR/ozet.txt"
-log "S2 tamamlandı: $DIR"
+log "S2 tamamlandı: $(rel "$DIR")"
