@@ -1,0 +1,29 @@
+Replikasyon gecikme izleme - 2026-12-12 16:41:02
+örnek=10 aralık=1sn eşik=2sn yük=--yuk
+Node 1'e arka planda 1000 INSERT gönderiliyor (AuditLogs, LOADTEST)
+
+ZAMAN                NODE   IO    SQL   GECIKME_SN   SONUC
+2026-12-12 16:41:02  node1  Yes   Yes   0            GEÇTİ
+2026-12-12 16:41:02  node2  Yes   Yes   0            GEÇTİ
+2026-12-12 16:41:04  node1  Yes   Yes   0            GEÇTİ
+2026-12-12 16:41:04  node2  Yes   Yes   0            GEÇTİ
+2026-12-12 16:41:05  node1  Yes   Yes   0            GEÇTİ
+2026-12-12 16:41:06  node2  Yes   Yes   1            GEÇTİ
+2026-12-12 16:41:07  node1  Yes   Yes   0            GEÇTİ
+2026-12-12 16:41:07  node2  Yes   Yes   0            GEÇTİ
+2026-12-12 16:41:09  node1  Yes   Yes   0            GEÇTİ
+2026-12-12 16:41:09  node2  Yes   Yes   0            GEÇTİ
+2026-12-12 16:41:10  node1  Yes   Yes   0            GEÇTİ
+2026-12-12 16:41:11  node2  Yes   Yes   0            GEÇTİ
+2026-12-12 16:41:12  node1  Yes   Yes   0            GEÇTİ
+2026-12-12 16:41:12  node2  Yes   Yes   0            GEÇTİ
+2026-12-12 16:41:14  node1  Yes   Yes   0            GEÇTİ
+2026-12-12 16:41:14  node2  Yes   Yes   0            GEÇTİ
+2026-12-12 16:41:15  node1  Yes   Yes   0            GEÇTİ
+2026-12-12 16:41:16  node2  Yes   Yes   0            GEÇTİ
+2026-12-12 16:41:17  node1  Yes   Yes   0            GEÇTİ
+2026-12-12 16:41:17  node2  Yes   Yes   0            GEÇTİ
+
+En yüksek gecikme: 1 sn (eşik 2 sn)
+SONUÇ: AC-08 SAĞLANDI (IO/SQL çalışıyor, gecikme eşik içinde)
+[2026-12-12 16:41:18] Kaydedildi: results/replication/20261212_164102.log

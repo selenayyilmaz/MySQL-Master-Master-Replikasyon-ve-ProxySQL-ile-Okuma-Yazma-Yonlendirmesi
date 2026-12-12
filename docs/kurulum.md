@@ -13,15 +13,29 @@ Bu kılavuz ortamı sıfırdan, aynı sonuçla tekrar kurmak içindir. Ortam kar
 
 Tüm komutlar repo kök dizininde çalıştırılır.
 
+## Hızlı kurulum (sıfırdan, tam sıra)
+
+```bash
+cp .env.example .env
+docker compose up -d --build          # 2. ortam
+bash scripts/check_network.sh         # 3. ağ / port
+bash scripts/replication_setup.sh     # 4. replikasyon + şema + hesaplar
+bash scripts/seed.sh                  # 4. sentetik veri
+bash scripts/proxysql_setup.sh        # 5. ProxySQL + PX-06
+# 6. kabul testleri (tabloya bakın)
+```
+
+Her adım bir öncekinin bitmesini bekler; sıra değiştirilmemelidir (ProxySQL'in monitor ve uygulama hesapları 4. adımda oluşur).
+
 ## 1. Yapılandırma
 
 ```bash
 cp .env.example .env        # şifreleri gerekirse düzenleyin
 ```
 
-`.env` içindeki `MONITOR_*`, `APP_RW_*`, `APP_RO_*` değerleri Kişi 3'ün `sql/02_users_grants.sql` ve Kişi 1'in `proxysql/01_servers_users_rules.sql` dosyalarındaki şifrelerle **aynı** olmalıdır.
+`.env` içindeki `MONITOR_*`, `APP_RW_*`, `APP_RO_*`, `REPL_*`, `DBA_*` değerleri Kişi 3'ün `sql/02_users_grants.sql` ve Kişi 1'in `proxysql/01_servers_users_rules.sql` dosyalarındaki şifrelerle **aynı** olmalıdır. `APP_DB=formdb` (uygulama veritabanı) boş bırakılmamalıdır; testler bu değeri kullanır.
 
-MySQL yapılandırmaları (Kişi 3): `config/mysql/node1/*.cnf`, `config/mysql/node2/*.cnf`. Bu klasörlerdeki her `.cnf` açılışta konteynerdeki `/etc/mysql/conf.d/` içine 0644 izniyle kopyalanır (Windows'ta MySQL'in world-writable dosyaları yok sayması sorununu önler). cnf değiştirince: `docker compose restart node1 node2`.
+MySQL yapılandırmaları (Kişi 3): `config/mysql/node1/*.cnf`, `config/mysql/node2/*.cnf`. Öne çıkan ayarlar: `binlog_format=ROW`, GTID açık, `auto_increment_increment=2` (Node 1 tek, Node 2 çift ID), Node 2'de `read_only=1`, `mysql_native_password=ON` (ProxySQL uyumluluğu için). Bu klasörlerdeki her `.cnf` açılışta konteynerdeki `/etc/mysql/conf.d/` içine 0644 izniyle kopyalanır (Windows'ta MySQL'in world-writable dosyaları yok sayması sorununu önler). cnf değiştirince: `docker compose restart node1 node2`.
 
 ## 2. Ortamı başlatma
 
@@ -42,15 +56,20 @@ Kontroller: IP'ler, `ping`, node1/node2:3306 ve proxysql:6033 **açık**, proxys
 
 ## 4. MySQL replikasyonu ve hesaplar (Kişi 3)
 
-Kişi 3'ün `sql/` betikleri node'lara şu şekilde uygulanır (örnek):
-
 ```bash
-set -a; source .env; set +a
-docker exec -i vtys-node1 mysql -uroot -p"$MYSQL_ROOT_PASSWORD" < sql/02_users_grants.sql
-docker exec -i vtys-node1 mysql -uroot -p"$MYSQL_ROOT_PASSWORD" < sql/01_schema.sql
+bash scripts/replication_setup.sh
+bash scripts/seed.sh
 ```
 
-Replikasyonda kaynak adresleri: Node 2 → `SOURCE_HOST='node1'`, Node 1 → `SOURCE_HOST='node2'` (port 3306).
+`replication_setup.sh` sırasıyla:
+1. `repl` hesabını iki node'da binlog'a yazmadan (`sql_log_bin=0`) açar,
+2. iki yönlü GTID replikasyonunu kurar: Node 2 → `SOURCE_HOST='node1'`, Node 1 → `SOURCE_HOST='node2'` (port 3306, `SOURCE_AUTO_POSITION=1`, `GET_SOURCE_PUBLIC_KEY=1`),
+3. `sql/01_schema.sql` (veritabanları `formdb` ve `sbtest`, 5 tablo) ve `sql/02_users_grants.sql` (`repl`, `monitor`, `app_rw`, `app_ro`, `dba`) dosyalarını **yalnızca Node 1'de** çalıştırır; Node 2'ye replikasyonla geçer,
+4. Node 2'nin GTID olarak yetişmesini bekler ve iki node'un `SHOW REPLICA STATUS` özetini basar (IO/SQL `Yes`, `Seconds_Behind_Source: 0` beklenir).
+
+`seed.sh`, `sql/03_seed.sql`'i Node 1'de çalıştırır (Users doluysa atlar) ve iki node'daki satır sayılarını yan yana gösterir. Beklenen: 50 Users, 10 Forms, 125 Submissions, 375 SubmissionAnswers, 175 AuditLogs; iki sütun aynı olmalıdır.
+
+Replikasyonu sonradan izlemek için: `bash scripts/monitor_replication.sh [örnek=15] [aralık_sn=1] [--yuk]` → `results/replication/`.
 
 ## 5. ProxySQL yapılandırması
 
@@ -73,14 +92,22 @@ docker run --rm -it --network container:vtys-proxysql vtys-bench:latest mysql -h
 Kalıcılık testi (PX-06): `docker restart vtys-proxysql` sonrası `bash scripts/check_px06.sh` yine TUTARLI çıkmalıdır (yapılandırma `/var/lib/proxysql/proxysql.db`'den yüklenir).
 `docker compose down` ProxySQL konteynerini siler, yapılandırma `proxysql.cnf`'e döner; `scripts/proxysql_setup.sh` yeniden çalıştırılır.
 
-## 6. Kabul testleri (Kişi 2)
+## 6. Kabul testleri
 
-| Kriter | Komut | Kanıt dosyası |
-|---|---|---|
-| AC-01 Node erişimi | `bash tests/ac01_node_access.sh` (hesap: app_ro; argümanla değiştirilebilir) | `results/ac01/` |
-| AC-13 Backend sağlığı | `bash tests/ac13_backend_health.sh` | `results/ac13/` |
-| S2 Node 2 arızası | `bash tests/s2_node2_failure.sh` | `results/s2/<zaman>/ozet.txt` |
-| AC-07, AC-09 Performans | `bash tests/perf/run_bench.sh` ardından `python tests/perf/analyze.py results/perf/<zaman>` | `results/perf/<zaman>/summary.md`, `graphs/*.png` |
+| Kriter | Sahip | Komut | Kanıt dosyası |
+|---|---|---|---|
+| AC-01 Node erişimi | Kişi 2 | `bash tests/ac01_node_access.sh` (hesap: app_ro; argümanla değiştirilebilir) | `results/ac01/` |
+| AC-02, AC-05, AC-08 Replikasyon, veri doğruluğu, gecikme | Kişi 3 | `bash scripts/ac_kanit.sh` | `results/ac/`, `results/replication/` |
+| S1 Okuma/yazma yönlendirmesi | Kişi 1 | `bash tests/run_sql_test.sh s1_rw_routing app_rw` | `results/s1_rw_routing/` |
+| AC-03, AC-04, AC-06 100 okuma + 100 yazma | Kişi 1 | `bash tests/run_rw_100.sh` | `results/rw_100/` |
+| AC-10 Transaction (S3) | Kişi 1 | `bash tests/run_sql_test.sh s3_transaction app_rw` | `results/s3_transaction/` |
+| AC-11 Yetkisiz erişim (S4) | Kişi 1 | `bash tests/run_sql_test.sh s4_unauthorized app_ro` | `results/s4_unauthorized/` |
+| Hata kodları (1062, 1451, 1452, 1290, 1142) | Kişi 3 | `bash scripts/error_demos.sh` | `results/errors/` |
+| AC-13 Backend sağlığı | Kişi 2 | `bash tests/ac13_backend_health.sh` | `results/ac13/` |
+| S2 Node 2 arızası | Kişi 2 | `bash tests/s2_node2_failure.sh` | `results/s2/<zaman>/ozet.txt` |
+| AC-07, AC-09 Performans | Kişi 2 | `bash tests/perf/run_bench.sh` ardından `python tests/perf/analyze.py results/perf/<zaman>` | `results/perf/<zaman>/summary.md`, `graphs/*.png` |
+
+S2 testi Node 2'yi gerçekten durdurur ve yeniden başlatır; diğer testlerle aynı anda çalıştırılmamalıdır. Node 2 kapalıyken HG20'de başka sunucu olmadığı için okumalar hata verir (otomatik failover kapsam dışı); yazmalar Node 1 üzerinden sürer.
 
 ### Performans testi ayrıntısı
 
@@ -90,7 +117,7 @@ Kalıcılık testi (PX-06): `docker restart vtys-proxysql` sonrası `bash script
 - Ölçülen: QPS, TPS, ortalama ve P95 gecikme, hata oranı (`ignored errors / (queries + errors)`), konteyner CPU'su (`docker stats`).
 - Her proxysql koşusunda `stats_mysql_query_digest` sıfırlanır ve koşu sonu hostgroup dağılımı `hostgroup_*.txt` olarak saklanır (okumaların HG20'ye gittiğinin yük altında kanıtı).
 - `BENCH_SKIP_TRX=on`: ProxySQL açık transaction içindeki tüm sorguları HG10'a sabitler; okuma/yazma ayrımını ölçebilmek için sysbench BEGIN/COMMIT göndermez. Bu ayar iki mimaride de aynıdır.
-- Adil karşılaştırma için baseline.cnf'deki InnoDB ayarları node cnf'leriyle aynı tutulmalıdır.
+- Adil karşılaştırma için `baseline.cnf`'deki binlog/InnoDB ayarları (`log_bin`, `binlog_format=ROW`, `sync_binlog=1`, `innodb_flush_log_at_trx_commit=1`, GTID) node cnf'leriyle aynı tutulmalıdır; yalnızca replikasyona özgü ayarlar baseline'da yoktur.
 
 ## 7. Durdurma / sıfırlama
 
@@ -109,4 +136,6 @@ docker compose --profile baseline down -v   # her şeyi sil (MySQL verisi dahil)
 | `World-writable config file ... is ignored` | cnf'yi doğrudan `/etc/mysql/conf.d`'ye bağlamayın; `config/mysql/nodeX/` klasörünü kullanın |
 | ProxySQL backend `SHUNNED` | monitor hesabı/şifresi node'larda yok veya `.env` ile farklı: `bash tests/ac13_backend_health.sh` hatalara bakın |
 | `Access denied ... caching_sha2_password` (ProxySQL üzerinden) | Kimlik doğrulama uyumsuzluğu riski; hesapları `mysql_native_password` ile oluşturun (MySQL 8.4'te `mysql_native_password=ON` gerekir) |
+| `replication_setup.sh`: "replikasyonu 60 sn içinde başlamadı" | `docker exec vtys-node2 mysql -uroot -p... -e "SHOW REPLICA STATUS\G"` ile `Last_IO_Error`'a bakın; eski veriyle çakışma varsa `docker compose --profile baseline down -v` ile sıfırlayıp baştan kurun |
+| Testlerde `APP_DB gerekli` hatası | `.env` içinde `APP_DB=formdb` olmalı |
 | Git Bash'te yol hataları | Betikler `MSYS_NO_PATHCONV=1` ayarlar; komutları doğrudan yazarken siz de `export MSYS_NO_PATHCONV=1` yapın |

@@ -1,0 +1,44 @@
+sysbench 1.0.20 (using system LuaJIT 2.1.0-beta3)
+
+Running the test with following options:
+Number of threads: 16
+Report intermediate results every 10 second(s)
+Initializing random number generator from current time
+
+
+Initializing worker threads...
+
+Threads started!
+
+[ 10s ] thds: 16 tps: 1275.65 qps: 17871.07 (r/w/o: 17871.07/0.00/0.00) lat (ms,95%): 86.00 err/s: 0.00 reconn/s: 0.00
+[ 20s ] thds: 16 tps: 1267.70 qps: 17747.61 (r/w/o: 17747.61/0.00/0.00) lat (ms,95%): 86.00 err/s: 0.00 reconn/s: 0.00
+[ 30s ] thds: 16 tps: 1238.06 qps: 17335.15 (r/w/o: 17335.15/0.00/0.00) lat (ms,95%): 86.00 err/s: 0.00 reconn/s: 0.00
+[ 40s ] thds: 16 tps: 1268.10 qps: 17750.08 (r/w/o: 17750.08/0.00/0.00) lat (ms,95%): 86.00 err/s: 0.00 reconn/s: 0.00
+[ 50s ] thds: 16 tps: 1235.31 qps: 17296.12 (r/w/o: 17296.12/0.00/0.00) lat (ms,95%): 86.00 err/s: 0.00 reconn/s: 0.00
+[ 60s ] thds: 16 tps: 1276.35 qps: 17866.07 (r/w/o: 17866.07/0.00/0.00) lat (ms,95%): 86.00 err/s: 0.00 reconn/s: 0.00
+SQL statistics:
+    queries performed:
+        read:                            1058820
+        write:                           0
+        other:                           0
+        total:                           1058820
+    transactions:                        75630  (1258.60 per sec.)
+    queries:                             1058820 (17620.38 per sec.)
+    ignored errors:                      0      (0.00 per sec.)
+    reconnects:                          0      (0.00 per sec.)
+
+General statistics:
+    total time:                          60.0897s
+    total number of events:              75630
+
+Latency (ms):
+         min:                                    0.52
+         avg:                                   12.70
+         max:                                  184.04
+         95th percentile:                       86.00
+         sum:                               960604.03
+
+Threads fairness:
+    events (avg/stddev):           4726.8750/75.07
+    execution time (avg/stddev):   60.0378/0.04
+
