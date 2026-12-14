@@ -1,0 +1,60 @@
+Web uygulaması uçtan uca test - 2026-12-15 00:16:15
+[2026-12-15 00:16:17,125] WARNING in auth: Google girişi başarısız: mismatching_state: CSRF Warning! State not equal in request and response.
+Giriş
+  GEÇTİ  girişsiz istek giriş sayfasına yönlenir
+  GEÇTİ  yanlış şifre reddedilir
+  GEÇTİ  CSRF belirteci olmayan istek işlenmez
+  GEÇTİ  yönetici girişi
+Ekranlar
+  GEÇTİ  GET /
+  GEÇTİ  GET /kullanicilar
+  GEÇTİ  GET /kullanicilar?sayfa=2
+  GEÇTİ  GET /formlar
+  GEÇTİ  GET /gonderimler
+  GEÇTİ  GET /gonderimler?sayfa=2&durum=iptal
+  GEÇTİ  GET /raporlar
+  GEÇTİ  GET /aktarim
+  GEÇTİ  GET /izleme
+  GEÇTİ  GET /denetim
+  GEÇTİ  olmayan kayıt 404
+Kullanıcı, form, gönderim
+  GEÇTİ  kullanıcı eklenir ve hemen listede görünür
+  GEÇTİ  aynı e-posta reddedilir (1062)
+  GEÇTİ  form eklenir, başlıktaki HTML çalıştırılmaz
+  GEÇTİ  formu olan kullanıcı silinemez (1451)
+  GEÇTİ  gönderim ve 2 cevabı yazılır
+  GEÇTİ  cevap yazılamazsa gönderim de geri alınır (ROLLBACK)
+  GEÇTİ  gönderim durumu güncellenir
+  GEÇTİ  kapalı forma gönderim yapılamaz
+Raporlar
+  GEÇTİ  iki karmaşık sorgu da sonuç döndürür
+Dışa / içe aktarma
+  GEÇTİ  JSON Türkçe karakterleri korur
+  GEÇTİ  XLSX'te '=' ile başlayan cevap formül olmaz
+  GEÇTİ  JSON: silinen kullanıcı, form ve cevaplar dosyadan geri yüklenir
+  GEÇTİ  XLSX: silinen kullanıcı, form ve cevaplar dosyadan geri yüklenir
+  GEÇTİ  XML: silinen kullanıcı, form ve cevaplar dosyadan geri yüklenir
+  GEÇTİ  aynı dosya ikinci kez kayıt çoğaltmaz
+  GEÇTİ  hatalı satır varsa hiçbir kayıt yazılmaz
+  GEÇTİ  bozuk JSON dosyası anlaşılır hata verir
+  GEÇTİ  bozuk XLSX dosyası anlaşılır hata verir
+  GEÇTİ  bozuk XML dosyası anlaşılır hata verir
+  GEÇTİ  ENTITY içeren XML reddedilir
+İzleme
+  GEÇTİ  Node 1 çalışıyor, replikasyon sağlıklı, gecikme <= 2 sn
+  GEÇTİ  Node 2 çalışıyor, replikasyon sağlıklı, gecikme <= 2 sn
+  GEÇTİ  Node 1 yazılabilir, Node 2 read_only
+  GEÇTİ  ProxySQL istatistikleri okunur, iki arka uç ONLINE
+  GEÇTİ  hostgroup dağılımı: HG10 ve HG20 sorguları var
+  GEÇTİ  yazma sorguları yalnızca HG10'da
+Google ile giriş (Google yanıtı taklit)
+  GEÇTİ  kayıtlı e-posta girer
+  GEÇTİ  kayıtlı olmayan Google hesabı giremez
+  GEÇTİ  doğrulanmamış e-posta giremez
+  GEÇTİ  sahte callback (state yok) reddedilir
+Temizlik
+  GEÇTİ  test kayıtları silindi
+  GEÇTİ  çıkıştan sonra sayfalar kapanır
+
+SONUÇ: TÜM KONTROLLER GEÇTİ
+[2026-12-15 00:16:17] Kaydedildi: results/app/20261215_001615.txt

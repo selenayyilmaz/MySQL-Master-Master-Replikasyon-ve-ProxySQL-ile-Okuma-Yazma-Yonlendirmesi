@@ -28,6 +28,7 @@ Docker bridge ağı **`vtysnet`**, alt ağ **`172.28.0.0/24`**. Konteynerler bir
 | vtys-proxysql | proxysql | 172.28.0.20 | 6033 / 6032 | 127.0.0.1:6033 (6032 **yok**) | ProxySQL | 1 / 512 MB |
 | vtys-baseline | baseline | 172.28.0.30 | 3306 | 127.0.0.1:3309 | Tek node karşılaştırma (yalnız `--profile baseline`) | 2 / 2 GB |
 | vtys-bench | bench | 172.28.0.40 | – | – | sysbench / test istemcisi | 2 / 1 GB |
+| vtys-app | app | 172.28.0.50 | 5000 | 127.0.0.1:5000 | Web uygulaması (Flask) | – |
 
 ## Port politikası
 
@@ -35,7 +36,7 @@ Docker bridge ağı **`vtysnet`**, alt ağ **`172.28.0.0/24`**. Konteynerler bir
 |---|---|---|
 | 3306 | `vtysnet` içinde node1/node2/baseline | Replikasyon (repl), ProxySQL backend ve monitor bağlantıları |
 | 6033 | `vtysnet` + host loopback | Uygulama trafiği (app_rw, app_ro) yalnızca bu porttan |
-| 6032 | **Sadece ProxySQL konteynerinin 127.0.0.1'i** (`admin-mysql_ifaces=127.0.0.1:6032`) | Admin arayüzü ağdan erişilemez; ağ doğrulamasında `proxysql:6032` bağlantısının **reddedildiği** kanıtlanır |
+| 6032 | **Sadece ProxySQL konteynerinin 127.0.0.1'i** ve yalnızca `app` ile paylaşılan Unix soketi (`admin-mysql_ifaces=127.0.0.1:6032;/run/proxysql/admin.sock`) | Admin arayüzü ağdan erişilemez; ağ doğrulamasında `proxysql:6032` bağlantısının **reddedildiği** kanıtlanır |
 
 Host'a yayınlanan tüm portlar `127.0.0.1`'e bağlıdır; LAN'dan erişilemez.
 

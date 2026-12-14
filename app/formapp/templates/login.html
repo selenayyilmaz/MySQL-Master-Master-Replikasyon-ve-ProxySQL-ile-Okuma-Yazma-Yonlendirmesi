@@ -1,0 +1,28 @@
+{% import '_macros.html' as ui with context %}
+<!doctype html>
+<html lang="tr">
+<head><title>Giriş · FormDB</title>{% include '_head.html' %}</head>
+<body class="login">
+<aside>
+  <div class="fw-bold text-white"><i class="bi bi-ui-checks me-2"></i>FormDB</div>
+  <div><h1>Formlarınız ve yanıtları tek yerde</h1>
+  <p>Form oluşturun, gönderimleri takip edin, sonuçları raporlayın. Verileriniz iki sunucuda birden saklanır.</p></div>
+  <small>VTYS Grup 2</small>
+</aside>
+<section><div class="box">
+  <h2 class="fs-4 mb-3">Giriş yap</h2>
+  {% include '_messages.html' %}
+  <form method="post">
+    {{ ui.csrf() }}
+    <label class="form-label" for="email">E-posta</label>
+    <input class="form-control mb-3" id="email" name="email" type="email" autocomplete="username" required autofocus>
+    <label class="form-label" for="password">Şifre</label>
+    <input class="form-control mb-3" id="password" name="password" type="password" autocomplete="current-password" required>
+    <button class="btn btn-primary w-100">Giriş yap</button>
+  </form>
+  <div class="text-center muted my-3">veya</div>
+  <a class="btn btn-light w-100 {{ '' if google_enabled else 'disabled' }}" href="{{ url_for('auth.google_login') }}"><i class="bi bi-google me-2"></i>Google ile giriş yap</a>
+  {% if not google_enabled %}<p class="muted small mt-2 mb-0">Google ile giriş bu kurulumda açık değil.</p>{% endif %}
+</div></section>
+</body>
+</html>

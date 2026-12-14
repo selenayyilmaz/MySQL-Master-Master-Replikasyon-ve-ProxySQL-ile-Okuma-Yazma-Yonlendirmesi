@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Gönderim #{{ submission.submission_id }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Gönderim #{{ submission.submission_id }} {{ ui.tag(submission.status) }}</h1>
+  <p><a href="{{ url_for('views.form_detail', form_id=submission.form_id) }}">{{ submission.title }}</a>, {{ submission.submitted_at|dt }}</p></div>
+  <div class="d-flex flex-wrap gap-2 align-items-center">
+    <form class="d-flex gap-2" method="post" action="{{ url_for('views.submission_status', submission_id=submission.submission_id) }}">{{ ui.csrf() }}
+      <select class="form-select" name="status" aria-label="Durum">{% for s in statuses %}<option {{ 'selected' if s == submission.status }}>{{ s }}</option>{% endfor %}</select>
+      <button class="btn btn-light text-nowrap">Durumu kaydet</button></form>
+    {{ ui.delete_button(url_for('views.submission_delete', submission_id=submission.submission_id), 'Gönderim ve cevapları silinsin mi?') }}
+  </div></div>
+<div class="panel table-responsive"><table class="table"><thead><tr><th style="width:30%">Alan</th><th>Cevap</th></tr></thead><tbody>
+  {% for a in answers %}<tr><td class="muted">{{ a.field_name }}</td><td class="text-break">{{ a.answer_value }}</td></tr>
+  {% else %}<tr><td colspan="2" class="empty">Bu gönderimde cevap yok.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

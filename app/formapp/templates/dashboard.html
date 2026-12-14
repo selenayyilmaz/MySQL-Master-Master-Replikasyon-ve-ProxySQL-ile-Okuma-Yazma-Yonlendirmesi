@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Özet{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Özet</h1><a class="btn btn-primary" href="{{ url_for('views.form_new') }}">Yeni form</a></div>
+<div class="panel counts">
+  <a href="{{ url_for('views.users') }}"><b>{{ counts.users }}</b><span class="muted">Kullanıcı</span></a>
+  <a href="{{ url_for('views.forms') }}"><b>{{ counts.forms }}</b><span class="muted">Form</span></a>
+  <a href="{{ url_for('views.forms', durum='yayında') }}"><b>{{ counts.live_forms }}</b><span class="muted">Yayındaki form</span></a>
+  <a href="{{ url_for('views.submissions') }}"><b>{{ counts.submissions }}</b><span class="muted">Gönderim</span></a>
+</div>
+<div class="row g-3">
+  <div class="col-lg-7"><div class="panel h-100">
+    <div class="panel-head"><h2>Son gönderimler</h2><a href="{{ url_for('views.submissions') }}">Tümü</a></div>
+    <div class="table-responsive"><table class="table"><tbody>
+    {% for s in recent %}<tr>
+      <td><a href="{{ url_for('views.submission_detail', submission_id=s.submission_id) }}">#{{ s.submission_id }}</a></td>
+      <td>{{ s.title }}</td><td>{{ ui.tag(s.status) }}</td><td class="num muted">{{ s.submitted_at|dt }}</td></tr>
+    {% else %}<tr><td class="empty">Henüz gönderim yok.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </div></div>
+  <div class="col-lg-5 d-flex flex-column gap-3">
+    <div class="panel"><div class="panel-head"><h2>Gönderim durumları</h2></div><div class="panel-body">
+      {% for status in submission_statuses %}{% set n = statuses.get(status, 0) %}
+      <div class="bar-row"><span class="cap">{{ status }}</span><span class="bar"><i style="width:{{ 100 * n / (counts.submissions or 1) }}%"></i></span><span class="num">{{ n }}</span></div>
+      {% endfor %}
+    </div></div>
+    <div class="panel flex-grow-1"><div class="panel-head"><h2>En çok gönderim alan formlar</h2></div><div class="panel-body">
+      {% for f in top_forms %}
+      <div class="bar-row"><a class="text-truncate" href="{{ url_for('views.form_detail', form_id=f.form_id) }}">{{ f.title }}</a><span class="bar"><i style="width:{{ 100 * f.n / (top_forms[0].n or 1) }}%"></i></span><span class="num">{{ f.n }}</span></div>
+      {% else %}<span class="muted">Henüz form yok.</span>{% endfor %}
+    </div></div>
+  </div>
+</div>
+{% endblock %}

@@ -6,6 +6,7 @@
 #                         6032 (admin) yalnızca konteyner içi 127.0.0.1, dışarı açık değil
 #   baseline 172.28.0.30  Tek node MySQL (karşılaştırma)       host: 127.0.0.1:3309  [profile: baseline]
 #   bench    172.28.0.40  sysbench + mysql istemcisi (test istemcisi)
+#   app      172.28.0.50  Web uygulaması (Flask)                host: 127.0.0.1:5000
 #
 # Ayrıntılar: docs/ortam-plani.md, docs/kurulum.md
 
@@ -75,6 +76,7 @@ services:
     # temiz başlar ve scripts/proxysql_setup.sh yeniden çalıştırılır.
     volumes:
       - ./proxysql/proxysql.cnf:/etc/proxysql.cnf:ro
+      - proxysql-sock:/run/proxysql   # admin Unix soketi; izleme paneli 'stats' hesabıyla okur
     ports:
       - "127.0.0.1:6033:6033"   # 6032 (admin) bilerek yayınlanmıyor
     depends_on:
@@ -121,6 +123,35 @@ services:
       vtysnet:
         ipv4_address: 172.28.0.40
 
+  app:
+    build: ./app
+    image: vtys-app:latest
+    container_name: vtys-app
+    hostname: app
+    environment:
+      TZ: Europe/Istanbul
+      DB_HOST: proxysql
+      APP_DB: ${APP_DB:-formdb}
+      APP_RW_USER: ${APP_RW_USER:-app_rw}
+      APP_RW_PASSWORD: ${APP_RW_PASSWORD:-}
+      MONITOR_USER: ${MONITOR_USER:-monitor}
+      MONITOR_PASSWORD: ${MONITOR_PASSWORD:-}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      APP_SECRET_KEY: ${APP_SECRET_KEY:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+    volumes:
+      - proxysql-sock:/run/proxysql
+    ports:
+      - "127.0.0.1:5000:5000"
+    depends_on:
+      - proxysql
+    restart: unless-stopped
+    networks:
+      vtysnet:
+        ipv4_address: 172.28.0.50
+
 networks:
   vtysnet:
     name: vtysnet
@@ -133,3 +164,4 @@ volumes:
   node1-data:
   node2-data:
   baseline-data:
+  proxysql-sock:

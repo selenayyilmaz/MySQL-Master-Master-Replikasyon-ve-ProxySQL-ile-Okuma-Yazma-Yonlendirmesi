@@ -1,0 +1,9 @@
+100 yazma + 100 okuma - 2026-12-15 00:12:13
+-- Beklenen: INSERT 100 satırı hostgroup=10, SELECT 100 satırı hostgroup=20
++-----------+--------------------------------------------------+------------+
+| hostgroup | digest_text                                      | count_star |
++-----------+--------------------------------------------------+------------+
+| 20        | SELECT user_id FROM Users WHERE email = ?        | 100        |
+| 10        | INSERT INTO Users (full_name,email) VALUES (?,?) | 100        |
+| 10        | select @@version_comment limit ?                 | 2          |
++-----------+--------------------------------------------------+------------+

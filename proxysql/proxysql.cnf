@@ -11,7 +11,9 @@ admin_variables=
 {
     admin_credentials="admin:admin"
     # Admin arayüzü yalnızca loopback'te: ağdan (diğer konteynerlerden/host'tan) erişilemez.
-    mysql_ifaces="127.0.0.1:6032"
+    # Unix soketi yalnızca web uygulamasıyla paylaşılır; panel salt okunur 'stats' hesabını kullanır.
+    mysql_ifaces="127.0.0.1:6032;/run/proxysql/admin.sock"
+    stats_credentials="stats:stats"
     refresh_interval=2000
 }
 

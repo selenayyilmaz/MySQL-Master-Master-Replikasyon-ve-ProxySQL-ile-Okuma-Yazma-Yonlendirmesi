@@ -1,0 +1,54 @@
+s3_transaction (app_rw) - 2026-12-15 00:12:18
+--------------
+BEGIN
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+INSERT INTO Users (full_name, email) VALUES ('Gecici', 'gecici@example.com')
+--------------
+
+Query OK, 1 row affected (0.00 sec)
+
+--------------
+SELECT * FROM Users WHERE email = 'gecici@example.com'
+--------------
+
++---------+-----------+--------------------+---------------------+
+| user_id | full_name | email              | created_at          |
++---------+-----------+--------------------+---------------------+
+|     343 | Gecici    | gecici@example.com | 2026-12-15 00:12:18 |
++---------+-----------+--------------------+---------------------+
+1 row in set (0.00 sec)
+
+--------------
+ROLLBACK
+--------------
+
+Query OK, 0 rows affected (0.01 sec)
+
+--------------
+SELECT COUNT(*) FROM Users WHERE email = 'gecici@example.com'
+--------------
+
++----------+
+| COUNT(*) |
++----------+
+|        0 |
++----------+
+1 row in set (0.00 sec)
+
+Bye
+
+-- Hostgroup dağılımı (10 = Node 1, 20 = Node 2)
++-----------+--------------------------------------------------+------------+
+| hostgroup | digest_text                                      | count_star |
++-----------+--------------------------------------------------+------------+
+| 20        | SELECT COUNT(*) FROM Users WHERE email = ?       | 1          |
+| 10        | ROLLBACK                                         | 1          |
+| 10        | SELECT * FROM Users WHERE email = ?              | 1          |
+| 10        | INSERT INTO Users (full_name,email) VALUES (?,?) | 1          |
+| 10        | BEGIN                                            | 1          |
+| 10        | select @@version_comment limit ?                 | 1          |
++-----------+--------------------------------------------------+------------+

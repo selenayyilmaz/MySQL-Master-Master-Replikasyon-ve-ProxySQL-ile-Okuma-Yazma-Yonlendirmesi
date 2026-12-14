@@ -22,6 +22,7 @@ bash scripts/check_network.sh         # 3. ağ / port
 bash scripts/replication_setup.sh     # 4. replikasyon + şema + hesaplar
 bash scripts/seed.sh                  # 4. sentetik veri
 bash scripts/proxysql_setup.sh        # 5. ProxySQL + PX-06
+bash tests/run_app_test.sh            # web uygulaması testi, ardından http://localhost:5000
 # 6. kabul testleri (tabloya bakın)
 ```
 
@@ -40,7 +41,7 @@ MySQL yapılandırmaları (Kişi 3): `config/mysql/node1/*.cnf`, `config/mysql/n
 ## 2. Ortamı başlatma
 
 ```bash
-docker compose up -d --build      # node1, node2, proxysql, bench
+docker compose up -d --build      # node1, node2, proxysql, bench, app
 docker compose ps                 # node1/node2 "healthy" olmalı
 ```
 
@@ -104,6 +105,7 @@ Kalıcılık testi (PX-06): `docker restart vtys-proxysql` sonrası `bash script
 | AC-11 Yetkisiz erişim (S4) | Kişi 1 | `bash tests/run_sql_test.sh s4_unauthorized app_ro` | `results/s4_unauthorized/` |
 | Hata kodları (1062, 1451, 1452, 1290, 1142) | Kişi 3 | `bash scripts/error_demos.sh` | `results/errors/` |
 | AC-13 Backend sağlığı | Kişi 2 | `bash tests/ac13_backend_health.sh` | `results/ac13/` |
+| Web uygulaması uçtan uca | Kişi 1 | `bash tests/run_app_test.sh` ([uygulama.md](uygulama.md)) | `results/app/` |
 | S2 Node 2 arızası | Kişi 2 | `bash tests/s2_node2_failure.sh` | `results/s2/<zaman>/ozet.txt` |
 | AC-07, AC-09 Performans | Kişi 2 | `bash tests/perf/run_bench.sh` ardından `python tests/perf/analyze.py results/perf/<zaman>` | `results/perf/<zaman>/summary.md`, `graphs/*.png` |
 
@@ -137,5 +139,8 @@ docker compose --profile baseline down -v   # her şeyi sil (MySQL verisi dahil)
 | ProxySQL backend `SHUNNED` | monitor hesabı/şifresi node'larda yok veya `.env` ile farklı: `bash tests/ac13_backend_health.sh` hatalara bakın |
 | `Access denied ... caching_sha2_password` (ProxySQL üzerinden) | Kimlik doğrulama uyumsuzluğu riski; hesapları `mysql_native_password` ile oluşturun (MySQL 8.4'te `mysql_native_password=ON` gerekir) |
 | `replication_setup.sh`: "replikasyonu 60 sn içinde başlamadı" | `docker exec vtys-node2 mysql -uroot -p... -e "SHOW REPLICA STATUS\G"` ile `Last_IO_Error`'a bakın; eski veriyle çakışma varsa `docker compose --profile baseline down -v` ile sıfırlayıp baştan kurun |
+| Uygulamada form kaydederken "değer geçerli değil", durumlar `yayÄ±nda` gibi bozuk | Veritabanı 15.12.2026 öncesi `lib.sh` ile kurulmuş (istemci latin1). `docker compose --profile baseline down -v` ile sıfırlayıp baştan kurun |
+| Uygulamaya girilemiyor | `.env` içinde `ADMIN_EMAIL` ve `ADMIN_PASSWORD` olmalı (`.env.example`'dan ekleyin), sonra `docker compose up -d app` |
+| İzleme sayfasında "ProxySQL istatistikleri okunamadı" | ProxySQL konteyneri eski yapılandırmayla açılmış: `docker compose up -d --force-recreate proxysql` ve `bash scripts/proxysql_setup.sh` |
 | Testlerde `APP_DB gerekli` hatası | `.env` içinde `APP_DB=formdb` olmalı |
 | Git Bash'te yol hataları | Betikler `MSYS_NO_PATHCONV=1` ayarlar; komutları doğrudan yazarken siz de `export MSYS_NO_PATHCONV=1` yapın |

@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Raporlar{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Raporlar</h1></div>
+{% for r in reports %}
+<section class="panel mb-4">
+  <div class="panel-head"><div><h2>{{ r.title }}</h2><p class="muted mb-0 mt-1">{{ r.description }}</p></div></div>
+  <div class="table-responsive"><table class="table">
+    {% if r.rows %}<thead><tr>{% for c in r.rows[0] %}<th {% if r.rows[0][c] is number %}class="num"{% endif %}>{{ c }}</th>{% endfor %}</tr></thead>{% endif %}
+    <tbody>{% for row in r.rows %}<tr>{% for c, v in row.items() %}
+      <td {% if v is number %}class="num"{% endif %}>{% if c == 'Durum' %}{{ ui.tag(v) }}{% elif v is none %}–{% elif v.strftime is defined %}{{ v|dt }}{% else %}{{ v }}{% endif %}</td>{% endfor %}</tr>
+    {% else %}<tr><td class="empty">Bu rapor için kayıt yok.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <details class="panel-body border-top"><summary>Sorguyu göster</summary><p class="muted mt-2 mb-0">{{ r.techniques }}</p><pre class="sql">{{ r.sql.strip() }}</pre></details>
+</section>
+{% endfor %}
+{% endblock %}

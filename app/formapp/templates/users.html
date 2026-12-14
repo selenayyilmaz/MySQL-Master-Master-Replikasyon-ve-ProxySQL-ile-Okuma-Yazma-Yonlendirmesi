@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Kullanıcılar{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Kullanıcılar</h1><p>{{ result.total }} kayıt</p></div><a class="btn btn-primary" href="{{ url_for('views.user_new') }}">Yeni kullanıcı</a></div>
+<div class="panel">
+  <form class="panel-head"><div class="input-group" style="max-width:420px">
+    <input class="form-control" type="search" name="q" value="{{ q }}" placeholder="Ad veya e-posta ara" aria-label="Ad veya e-posta ara"><button class="btn btn-light">Ara</button></div></form>
+  <div class="table-responsive"><table class="table table-hover">
+    <thead><tr><th>Ad soyad</th><th>E-posta</th>{% if has_phone %}<th>Telefon</th>{% endif %}<th class="num">Form</th><th>Kayıt tarihi</th><th></th></tr></thead>
+    <tbody>{% for u in result.rows %}<tr>
+      <td><a href="{{ url_for('views.user_edit', user_id=u.user_id) }}">{{ u.full_name }}</a></td><td>{{ u.email }}</td>
+      {% if has_phone %}<td>{{ u.phone or '–' }}</td>{% endif %}
+      <td class="num">{{ u.form_count }}</td><td class="muted">{{ u.created_at|dt }}</td>
+      <td class="num">{{ ui.delete_button(url_for('views.user_delete', user_id=u.user_id), u.full_name ~ ' silinsin mi?') }}</td></tr>
+    {% else %}<tr><td colspan="6" class="empty">Aramanızla eşleşen kullanıcı yok.</td></tr>{% endfor %}</tbody>
+  </table></div>{{ ui.pager(result) }}
+</div>
+{% endblock %}

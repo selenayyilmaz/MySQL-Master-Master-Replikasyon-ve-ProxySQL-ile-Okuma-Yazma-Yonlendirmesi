@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}{{ form.title }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ form.title }} {{ ui.tag(form.status) }}</h1><p>{{ form.full_name }}, {{ form.created_at|dt }}</p></div>
+  <div class="d-flex gap-2 align-items-center">
+    {% if form.status == 'yayında' %}<a class="btn btn-primary" href="{{ url_for('views.submission_new', form_id=form.form_id) }}">Gönderim ekle</a>{% endif %}
+    <a class="btn btn-light" href="{{ url_for('views.form_edit', form_id=form.form_id) }}">Düzenle</a>
+    {{ ui.delete_button(url_for('views.form_delete', form_id=form.form_id), form.title ~ ' ve ' ~ result.total ~ ' gönderimi kalıcı olarak silinsin mi?', 'Formu sil') }}
+  </div></div>
+<div class="panel"><div class="panel-head"><h2>Gönderimler</h2><span class="muted">{{ result.total }} kayıt</span></div>
+  <div class="table-responsive"><table class="table table-hover">
+    <thead><tr><th>No</th><th>Durum</th><th class="num">Cevap</th><th>Tarih</th></tr></thead>
+    <tbody>{% for s in result.rows %}<tr><td><a href="{{ url_for('views.submission_detail', submission_id=s.submission_id) }}">#{{ s.submission_id }}</a></td>
+      <td>{{ ui.tag(s.status) }}</td><td class="num">{{ s.n }}</td><td class="muted">{{ s.submitted_at|dt }}</td></tr>
+    {% else %}<tr><td colspan="4" class="empty">Bu forma henüz gönderim yapılmadı.</td></tr>{% endfor %}</tbody>
+  </table></div>{{ ui.pager(result) }}
+</div>
+{% endblock %}

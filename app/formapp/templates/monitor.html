@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}İzleme{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>İzleme</h1><p id="updated" aria-live="off">Durum okunuyor…</p></div></div>
+<div class="row g-3 mb-3" id="nodes"></div>
+<div class="row g-3 mb-3">
+  <div class="col-xl-6"><div class="panel h-100"><div class="panel-head"><h2>Sorgu dağılımı</h2><span class="muted">app_rw hesabı, BEGIN / COMMIT / SET hariç</span></div>
+    <div class="panel-body" id="split"></div></div></div>
+  <div class="col-xl-6"><div class="panel h-100"><div class="panel-head"><h2>ProxySQL arka uçları</h2></div><div class="table-responsive"><table class="table">
+    <thead><tr><th>Hostgroup</th><th>Sunucu</th><th>Durum</th><th class="num">Sorgu</th><th class="num">Hata</th></tr></thead><tbody id="servers"></tbody></table></div></div></div>
+</div>
+<div class="panel"><div class="panel-head"><h2>En sık çalışan sorgular</h2></div><div class="table-responsive"><table class="table">
+  <thead><tr><th>Hostgroup</th><th>Sorgu</th><th class="num">Adet</th><th class="num">Ort. ms</th></tr></thead><tbody id="digests"></tbody></table></div></div>
+{% endblock %}
+{% block script %}<script src="{{ url_for('static', filename='monitor.js') }}" data-url="{{ url_for('monitor.data') }}"></script>{% endblock %}

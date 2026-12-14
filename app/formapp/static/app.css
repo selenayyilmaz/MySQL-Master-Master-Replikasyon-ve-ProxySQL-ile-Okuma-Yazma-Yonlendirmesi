@@ -1,0 +1,99 @@
+/* FormDB arayüzü: Bootstrap üzerine marka renkleri ve yerleşim */
+:root {
+  --ink: #14302e; --ink-2: #1d4340; --brand: #0f766e; --brand-dark: #0b5d57; --brand-soft: #e3f1ef;
+  --line: #dfe5e4; --muted: #5c6b69; --page: #f5f7f7; --read: #b7791f; --sidebar: 232px;
+  --bs-body-bg: var(--page); --bs-body-color: #1c2827; --bs-border-color: var(--line);
+  --bs-link-color-rgb: 15, 118, 110; --bs-link-hover-color-rgb: 11, 93, 87;
+  --bs-body-font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --bs-body-font-size: .9375rem;
+}
+h1 { font-size: 1.5rem; font-weight: 650; letter-spacing: -.01em; margin: 0; }
+h2 { font-size: 1.05rem; font-weight: 650; margin: 0; }
+a { text-decoration: none; }
+a:hover { text-decoration: underline; }
+.btn:hover, .sidebar a:hover { text-decoration: none; }
+.btn-primary {
+  --bs-btn-bg: var(--brand); --bs-btn-border-color: var(--brand); --bs-btn-hover-bg: var(--brand-dark);
+  --bs-btn-hover-border-color: var(--brand-dark); --bs-btn-active-bg: var(--brand-dark);
+}
+.btn-light {
+  --bs-btn-bg: #fff; --bs-btn-border-color: var(--line); --bs-btn-hover-bg: var(--brand-soft);
+  --bs-btn-hover-border-color: var(--line);
+}
+.form-control, .form-select { background-color: #fff; }
+.form-control:focus, .form-select:focus { background-color: #fff; border-color: var(--brand); box-shadow: 0 0 0 3px rgba(15, 118, 110, .18); }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+/* Yerleşim */
+/* !important: Bootstrap offcanvas-lg geniş ekranda zemini saydam yapar */
+.sidebar { width: var(--sidebar); background: var(--ink) !important; color: #cfdedc; }
+.sidebar .brand { color: #fff; font-weight: 700; font-size: 1.15rem; padding: 1.25rem 1.25rem 1rem; display: block; }
+.sidebar nav a { display: flex; gap: .75rem; align-items: center; color: inherit; padding: .55rem 1.25rem; }
+.sidebar nav a:hover { background: var(--ink-2); color: #fff; }
+.sidebar nav a.active { background: var(--ink-2); color: #fff; font-weight: 600; box-shadow: inset 3px 0 #5cc4b8; }
+.sidebar .account { border-top: 1px solid var(--ink-2); padding: 1rem 1.25rem; font-size: .85rem; }
+.sidebar .account strong { color: #fff; display: block; }
+.sidebar .account button { background: none; border: 0; color: #9fd3cc; padding: .35rem 0 0; }
+main { padding: 1.75rem 2rem 3rem; max-width: 1280px; }
+@media (min-width: 992px) {
+  .sidebar { position: fixed; inset: 0 auto 0 0; }
+  .content { margin-left: var(--sidebar); }
+}
+@media (max-width: 991.98px) { main { padding: 1.25rem 1rem 2rem; } }
+
+.page-head { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; }
+.page-head p { color: var(--muted); margin: .2rem 0 0; }
+.panel { background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+.panel-head { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: space-between; align-items: center; padding: .9rem 1.1rem; border-bottom: 1px solid var(--line); }
+.panel-body { padding: 1.1rem; }
+.table { margin: 0; --bs-table-bg: transparent; }
+.table > :not(caption) > * > * { padding: .65rem 1.1rem; vertical-align: middle; }
+.table thead th { color: var(--muted); font-weight: 600; font-size: .83rem; white-space: nowrap; }
+.table tbody tr:last-child td { border-bottom: 0; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+.cap { text-transform: capitalize; }   /* lang="tr" ile i -> İ */
+.empty { padding: 2.5rem 1rem; text-align: center; color: var(--muted); }
+
+/* Göstergeler */
+.counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-bottom: 1.25rem; }
+.counts > * { padding: 1rem 1.2rem; border-right: 1px solid var(--line); color: inherit; }
+.counts > :last-child { border-right: 0; }
+.counts b { display: block; font-size: 1.8rem; font-weight: 650; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.tag { display: inline-block; padding: .12rem .55rem; border-radius: 4px; font-size: .82rem; font-weight: 600; white-space: nowrap; background: #e9eded; color: #465452; }
+h1 .tag { vertical-align: middle; margin-left: .4rem; letter-spacing: 0; }
+.tag.good { background: #dcf1e4; color: #17603a; }
+.tag.wait { background: #fbeed2; color: #7a4d0b; }
+.tag.bad { background: #fbe1df; color: #93271f; }
+.bar-row { display: grid; grid-template-columns: minmax(90px, 150px) 1fr 48px; gap: .75rem; align-items: center; padding: .35rem 0; }
+.bar { height: 10px; background: #edf1f0; border-radius: 3px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--brand); }
+.split { display: flex; height: 34px; border-radius: 5px; overflow: hidden; background: #edf1f0; }
+.split i { transition: width .4s; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #9aa8a6; margin-right: .4rem; }
+.dot.good { background: #2c9a5b; }
+.dot.bad { background: #c93c31; }
+.hg10 { background: var(--brand); }
+.hg20 { background: var(--read); }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: .4rem 1.25rem; margin: 0; }
+.facts dt { font-weight: 400; color: var(--muted); }
+.facts dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+.lag { font-size: 2rem; font-weight: 650; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.spark { width: 100%; height: 44px; display: block; }
+code.sql { color: inherit; font-size: .82rem; overflow-wrap: anywhere; }
+pre.sql { background: #f3f6f5; padding: 1rem; border-radius: 6px; font-size: .8rem; margin: .75rem 0 0; }
+
+/* Giriş sayfası */
+.login { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; }
+.login aside { background: var(--ink); color: #cfdedc; padding: 3rem; display: flex; flex-direction: column; justify-content: space-between; }
+.login aside h1 { color: #fff; font-size: 2.1rem; line-height: 1.2; max-width: 15ch; text-wrap: balance; }
+.login aside p { max-width: 42ch; margin-top: 1rem; }
+.login section { display: grid; place-items: center; padding: 2rem 1.25rem; background: #fff; }
+.login .box { width: min(360px, 100%); }
+@media (max-width: 767.98px) {
+  .login { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .login aside { padding: 1.5rem; }
+  .login aside p, .login aside small { display: none; }
+  .login aside h1 { font-size: 1.4rem; margin-top: .75rem; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

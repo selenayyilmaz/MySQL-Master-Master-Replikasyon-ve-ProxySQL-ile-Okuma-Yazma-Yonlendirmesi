@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% set heading = 'Yeni kullanıcı' if is_new else 'Kullanıcıyı düzenle' %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ heading }}</h1></div>
+<form method="post" class="panel panel-body" style="max-width:560px">{{ ui.csrf() }}
+  <label class="form-label" for="full_name">Ad soyad</label>
+  <input class="form-control mb-3" id="full_name" name="full_name" maxlength="100" value="{{ user.full_name }}" required>
+  <label class="form-label" for="email">E-posta</label>
+  <input class="form-control mb-1" id="email" name="email" type="email" maxlength="150" value="{{ user.email }}" required>
+  <p class="muted small mb-3">Google ile giriş bu e-postayla eşleşir.</p>
+  {% if has_phone %}<label class="form-label" for="phone">Telefon</label>
+  <input class="form-control mb-3" id="phone" name="phone" type="tel" maxlength="20" value="{{ user.phone or '' }}">{% endif %}
+  <button class="btn btn-primary">Kaydet</button> <a class="btn btn-light" href="{{ url_for('views.users') }}">Vazgeç</a>
+</form>
+{% endblock %}

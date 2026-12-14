@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Gönderim ekle{% endblock %}
+{% macro field(name) %}
+<div class="row g-2 mb-2">
+  <div class="col-sm-4"><input class="form-control" name="field_name" maxlength="100" value="{{ name }}" placeholder="Alan adı" aria-label="Alan adı"></div>
+  <div class="col-sm-8"><input class="form-control" name="answer_value" placeholder="Cevap" aria-label="Cevap"></div>
+</div>
+{% endmacro %}
+{% block content %}
+<div class="page-head"><div><h1>Gönderim ekle</h1><p>{{ form.title }}</p></div></div>
+<form method="post" class="panel panel-body" style="max-width:760px">{{ ui.csrf() }}
+  <div id="fields">{% for name in fields %}{{ field(name) }}{% endfor %}</div>
+  <template id="blank">{{ field('') }}</template>
+  <button type="button" class="btn btn-light btn-sm mb-3" id="add">Alan ekle</button>
+  <div><button class="btn btn-primary">Gönder</button> <a class="btn btn-light" href="{{ url_for('views.form_detail', form_id=form.form_id) }}">Vazgeç</a></div>
+</form>
+{% endblock %}
+{% block script %}<script>
+document.getElementById('add').addEventListener('click', () => {
+  const fields = document.getElementById('fields');
+  fields.append(document.getElementById('blank').content.cloneNode(true));
+  fields.lastElementChild.querySelector('input').focus();
+});
+</script>{% endblock %}

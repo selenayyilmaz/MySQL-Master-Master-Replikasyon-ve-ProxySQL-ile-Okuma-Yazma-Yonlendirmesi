@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% set heading = 'Yeni form' if is_new else 'Formu düzenle' %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ heading }}</h1></div>
+<form method="post" class="panel panel-body" style="max-width:560px">{{ ui.csrf() }}
+  <label class="form-label" for="title">Başlık</label>
+  <input class="form-control mb-3" id="title" name="title" maxlength="200" value="{{ form.title }}" required>
+  <label class="form-label" for="user_id">Form sahibi</label>
+  {% set selected = (form.user_id or session.user_id)|int %}
+  <select class="form-select mb-3" id="user_id" name="user_id" required>
+    {% for o in owners %}<option value="{{ o.user_id }}" {{ 'selected' if o.user_id == selected }}>{{ o.full_name }} ({{ o.email }})</option>{% endfor %}</select>
+  <label class="form-label" for="status">Durum</label>
+  <select class="form-select mb-1" id="status" name="status">{% for s in statuses %}<option {{ 'selected' if s == form.status }}>{{ s }}</option>{% endfor %}</select>
+  <p class="muted small mb-3">Yalnızca yayındaki formlara gönderim yapılabilir.</p>
+  <button class="btn btn-primary">Kaydet</button> <a class="btn btn-light" href="{{ url_for('views.forms') }}">Vazgeç</a>
+</form>
+{% endblock %}

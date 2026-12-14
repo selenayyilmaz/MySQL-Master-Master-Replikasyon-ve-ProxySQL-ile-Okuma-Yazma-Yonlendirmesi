@@ -33,7 +33,8 @@ JOIN (SELECT user_id, ROW_NUMBER() OVER (ORDER BY user_id) AS rn FROM Users) u
 INSERT INTO SubmissionAnswers (submission_id, field_name, answer_value)
 SELECT s.submission_id, q.k, CONCAT('Cevap ', q.k, ' / gonderim ', s.submission_id)
 FROM Submissions s
-CROSS JOIN (SELECT 'soru1' AS k UNION ALL SELECT 'soru2' UNION ALL SELECT 'soru3') q;
+CROSS JOIN (SELECT 'soru1' AS k UNION ALL SELECT 'soru2' UNION ALL SELECT 'soru3') q
+ORDER BY s.submission_id, q.k;
 
 -- Denetim kayıtları (DBR-11: işlemi yapan kullanıcı, işlem türü, zaman)
 INSERT INTO AuditLogs (user_id, action_type)

@@ -1,0 +1,39 @@
+s4_unauthorized (app_ro) - 2026-12-15 00:12:20
+--------------
+SELECT COUNT(*) FROM Users
+--------------
+
++----------+
+| COUNT(*) |
++----------+
+|      152 |
++----------+
+1 row in set (0.00 sec)
+
+--------------
+INSERT INTO Users (full_name, email) VALUES ('X', 'x@example.com')
+--------------
+
+ERROR 1142 (42000) at line 5: INSERT command denied to user 'app_ro'@'172.28.0.20' for table 'Users'
+ERROR 1142 (42000) at line 6: DROP command denied to user 'app_ro'@'172.28.0.20' for table 'Users'
+--------------
+DROP TABLE Users
+--------------
+
+--------------
+CREATE USER 'hack'@'%' IDENTIFIED BY 'Hack123!'
+--------------
+
+ERROR 1227 (42000) at line 7: Access denied; you need (at least one of) the CREATE USER privilege(s) for this operation
+Bye
+
+-- Hostgroup dağılımı (10 = Node 1, 20 = Node 2)
++-----------+--------------------------------------------------+------------+
+| hostgroup | digest_text                                      | count_star |
++-----------+--------------------------------------------------+------------+
+| 10        | CREATE USER ?@? IDENTIFIED BY ?                  | 1          |
+| 10        | DROP TABLE Users                                 | 1          |
+| 10        | INSERT INTO Users (full_name,email) VALUES (?,?) | 1          |
+| 20        | SELECT COUNT(*) FROM Users                       | 1          |
+| 10        | select @@version_comment limit ?                 | 1          |
++-----------+--------------------------------------------------+------------+

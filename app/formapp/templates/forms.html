@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Formlar{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Formlar</h1><p>{{ result.total }} kayıt</p></div><a class="btn btn-primary" href="{{ url_for('views.form_new') }}">Yeni form</a></div>
+<div class="panel">
+  <form class="panel-head justify-content-start">
+    <input class="form-control" style="max-width:320px" type="search" name="q" value="{{ q }}" placeholder="Form veya sahip ara" aria-label="Form veya sahip ara">
+    <select class="form-select" style="max-width:180px" name="durum" aria-label="Durum"><option value="">Tüm durumlar</option>
+      {% for s in statuses %}<option {{ 'selected' if s == status }}>{{ s }}</option>{% endfor %}</select>
+    <button class="btn btn-light">Uygula</button></form>
+  <div class="table-responsive"><table class="table table-hover">
+    <thead><tr><th>Başlık</th><th>Sahip</th><th>Durum</th><th class="num">Gönderim</th><th>Oluşturma</th></tr></thead>
+    <tbody>{% for f in result.rows %}<tr>
+      <td><a href="{{ url_for('views.form_detail', form_id=f.form_id) }}">{{ f.title }}</a></td><td>{{ f.full_name }}</td>
+      <td>{{ ui.tag(f.status) }}</td><td class="num">{{ f.n }}</td><td class="muted">{{ f.created_at|dt }}</td></tr>
+    {% else %}<tr><td colspan="5" class="empty">Bu ölçütlere uyan form yok.</td></tr>{% endfor %}</tbody>
+  </table></div>{{ ui.pager(result) }}
+</div>
+{% endblock %}

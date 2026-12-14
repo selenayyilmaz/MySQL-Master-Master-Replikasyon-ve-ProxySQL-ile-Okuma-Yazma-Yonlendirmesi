@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Gönderimler{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Gönderimler</h1><p>{{ result.total }} kayıt</p></div></div>
+<div class="panel">
+  <div class="panel-head justify-content-start">
+    <a class="btn btn-sm {{ 'btn-light' if status else 'btn-primary' }}" href="{{ url_for('views.submissions') }}">Tümü</a>
+    {% for s in statuses %}<a class="cap btn btn-sm {{ 'btn-primary' if s == status else 'btn-light' }}" href="{{ url_for('views.submissions', durum=s) }}">{{ s }}</a>{% endfor %}
+  </div>
+  <div class="table-responsive"><table class="table table-hover">
+    <thead><tr><th>No</th><th>Form</th><th>Durum</th><th class="num">Cevap</th><th>Tarih</th></tr></thead>
+    <tbody>{% for s in result.rows %}<tr><td><a href="{{ url_for('views.submission_detail', submission_id=s.submission_id) }}">#{{ s.submission_id }}</a></td>
+      <td><a href="{{ url_for('views.form_detail', form_id=s.form_id) }}">{{ s.title }}</a></td><td>{{ ui.tag(s.status) }}</td><td class="num">{{ s.n }}</td><td class="muted">{{ s.submitted_at|dt }}</td></tr>
+    {% else %}<tr><td colspan="5" class="empty">Bu durumda gönderim yok.</td></tr>{% endfor %}</tbody>
+  </table></div>{{ ui.pager(result) }}
+</div>
+{% endblock %}

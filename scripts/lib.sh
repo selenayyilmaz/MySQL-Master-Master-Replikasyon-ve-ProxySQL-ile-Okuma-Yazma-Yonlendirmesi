@@ -35,18 +35,20 @@ px_admin() {
     mysql -h127.0.0.1 -P6032 -uadmin "$@"
 }
 
+# utf8mb4: konteynerde yerel ayar olmadığı için istemci latin1'e düşer ve 'yayında' gibi
+# Türkçe değerler (ENUM dahil) veritabanına bozuk yazılır.
 # ProxySQL uygulama portu (6033) üzerinden SQL: px_app <kullanıcı> <şifre> [mysql argümanları]
 px_app() {
   local user=$1 pass=$2; shift 2
   docker exec -i -e MYSQL_PWD="$pass" "$BENCH_CONTAINER" \
-    mysql -hproxysql -P6033 -u"$user" --connect-timeout=5 "$@"
+    mysql -hproxysql -P6033 -u"$user" --connect-timeout=5 --default-character-set=utf8mb4 "$@"
 }
 
 # Bir MySQL node'una doğrudan root ile: node_sql <node1|node2|baseline> [mysql argümanları]
 node_sql() {
   local host=$1; shift
   docker exec -i -e MYSQL_PWD="$MYSQL_ROOT_PASSWORD" "$BENCH_CONTAINER" \
-    mysql -h"$host" -P3306 -uroot --connect-timeout=5 "$@"
+    mysql -h"$host" -P3306 -uroot --connect-timeout=5 --default-character-set=utf8mb4 "$@"
 }
 
 # Konteyner healthy olana kadar bekle
