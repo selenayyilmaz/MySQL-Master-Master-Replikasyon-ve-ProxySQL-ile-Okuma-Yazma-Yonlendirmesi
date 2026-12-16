@@ -3,7 +3,7 @@
 #   1) repl hesabını iki node'da da binlog'a yazmadan açar (karşılıklı bağlanabilmek için)
 #   2) node2 <- node1 ve node1 <- node2: CHANGE REPLICATION SOURCE ... SOURCE_AUTO_POSITION=1,
 #      GET_SOURCE_PUBLIC_KEY=1; START REPLICA
-#   3) sql/01_schema.sql ve sql/02_users_grants.sql'i node1'de çalıştırır (node2'ye replike olur)
+#   3) sql/01_schema, 02_users_grants, 04_triggers ve 05_procedures'ı node1'de çalıştırır (node2'ye replike olur)
 #   4) node2 yetişene kadar bekler ve SHOW REPLICA STATUS özetini basar
 # Kullanım: bash scripts/replication_setup.sh   (önce: docker compose up -d --build)
 source "$(dirname "$0")/lib.sh"
@@ -59,11 +59,11 @@ set_source node1 node2    # Node 1, Node 2'den alır
 wait_replica node2
 wait_replica node1
 
-# 3) şema ve hesaplar: yalnızca node1'de çalıştırılır, node2'ye replike olur
-log "node1: sql/01_schema.sql uygulanıyor"
-node_sql node1 < "$ROOT_DIR/sql/01_schema.sql"
-log "node1: sql/02_users_grants.sql uygulanıyor"
-node_sql node1 < "$ROOT_DIR/sql/02_users_grants.sql"
+# 3) şema, hesaplar, tetikleyiciler, yordamlar: yalnızca node1'de çalıştırılır, node2'ye replike olur
+for f in 01_schema 02_users_grants 04_triggers 05_procedures; do
+  log "node1: sql/$f.sql uygulanıyor"
+  node_sql node1 < "$ROOT_DIR/sql/$f.sql"
+done
 
 # 4) node2'nin node1'deki her işlemi uygulamasını bekle
 GTID=$(node_sql node1 -N -B -e "SELECT REPLACE(@@GLOBAL.gtid_executed, '\n', '')" | tr -d '\r')

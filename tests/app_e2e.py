@@ -100,10 +100,24 @@ check("gönderim durumu güncellenir", "güncellendi" in alert(r), alert(r))
 post(f"/formlar/{form_id}/duzenle", [("title", f"{TAG} anket"), ("user_id", user_id), ("status", "kapalı")])
 r = post(f"/formlar/{form_id}/gonder", [("field_name", "a"), ("answer_value", "b")])
 check("kapalı forma gönderim yapılamaz", "yayındaki" in alert(r), alert(r))
+r = get("/denetim")
+check("form değişikliği denetim kaydında ayrıntısıyla görünür (tetikleyici)", "durum: yayında -&gt; kapalı" in r.text)
+r = post(f"/kullanicilar/{user_id}", [("full_name", "Şule Çağrı Öğüt"), ("email", email), ("phone", "abc")])
+check("hatalı telefon anlaşılır mesajla reddedilir (3819)", "Telefon numarası" in alert(r), alert(r))
+post("/kullanicilar/yeni", [("full_name", "Devir Testi"), ("email", f"{TAG}d@example.com")])
+other_id = sql("SELECT user_id FROM Users WHERE email = %s", (f"{TAG}d@example.com",))[0]["user_id"]
+r = post(f"/kullanicilar/{user_id}/devret", [("to_user_id", other_id)])
+check("kullanıcının formları devredilir (yordam)",
+      "1 form devredildi" in alert(r)
+      and sql("SELECT user_id FROM Forms WHERE form_id = %s", (form_id,))[0]["user_id"] == other_id, alert(r))
+post(f"/kullanicilar/{other_id}/devret", [("to_user_id", user_id)])
+r = post(f"/kullanicilar/{other_id}/devret", [("to_user_id", user_id)])
+check("devredilecek form yoksa yordamın mesajı gösterilir (SIGNAL)", "devredilecek formu yok" in alert(r), alert(r))
+check("formları devredilen kullanıcı silinebilir", "silindi" in alert(post(f"/kullanicilar/{other_id}/sil")))
 
 print("Raporlar")
 r = get("/raporlar")
-check("iki karmaşık sorgu da sonuç döndürür", r.text.count("<thead>") == 2 and "Bu rapor için kayıt yok" not in r.text)
+check("üç karmaşık sorgu da sonuç döndürür", r.text.count("<thead>") == 3 and "Bu rapor için kayıt yok" not in r.text)
 
 print("Dışa / içe aktarma")
 exports = {}
@@ -163,6 +177,8 @@ def google_login(address, verified=True):
 
 
 check("kayıtlı e-posta girer", google_login(email) == "/")
+linked = sql("SELECT auth_provider, provider_user_id FROM Users WHERE user_id = %s", (user_id,))[0]
+check("Google kimliği kullanıcıya bağlanır", linked == {"auth_provider": "google", "provider_user_id": TAG}, linked)
 check("kayıtlı olmayan Google hesabı giremez", google_login(f"{TAG}yok@example.com") == "/login")
 check("doğrulanmamış e-posta giremez", google_login(email, verified=False) == "/login")
 check("sahte callback (state yok) reddedilir", app.test_client().get("/auth/google/callback?code=x&state=y").location == "/login")

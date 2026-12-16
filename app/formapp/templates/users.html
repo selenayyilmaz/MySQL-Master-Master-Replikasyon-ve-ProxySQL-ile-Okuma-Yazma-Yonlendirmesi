@@ -12,7 +12,7 @@
       {% if has_phone %}<td>{{ u.phone or '–' }}</td>{% endif %}
       <td class="num">{{ u.form_count }}</td><td class="muted">{{ u.created_at|dt }}</td>
       <td class="num">{{ ui.delete_button(url_for('views.user_delete', user_id=u.user_id), u.full_name ~ ' silinsin mi?') }}</td></tr>
-    {% else %}<tr><td colspan="6" class="empty">Aramanızla eşleşen kullanıcı yok.</td></tr>{% endfor %}</tbody>
+    {% else %}<tr><td colspan="{{ 6 if has_phone else 5 }}" class="empty">Aramanızla eşleşen kullanıcı yok.</td></tr>{% endfor %}</tbody>
   </table></div>{{ ui.pager(result) }}
 </div>
 {% endblock %}

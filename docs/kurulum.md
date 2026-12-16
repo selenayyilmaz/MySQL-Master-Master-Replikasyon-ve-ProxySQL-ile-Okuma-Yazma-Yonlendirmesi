@@ -65,10 +65,10 @@ bash scripts/seed.sh
 `replication_setup.sh` sırasıyla:
 1. `repl` hesabını iki node'da binlog'a yazmadan (`sql_log_bin=0`) açar,
 2. iki yönlü GTID replikasyonunu kurar: Node 2 → `SOURCE_HOST='node1'`, Node 1 → `SOURCE_HOST='node2'` (port 3306, `SOURCE_AUTO_POSITION=1`, `GET_SOURCE_PUBLIC_KEY=1`),
-3. `sql/01_schema.sql` (veritabanları `formdb` ve `sbtest`, 5 tablo) ve `sql/02_users_grants.sql` (`repl`, `monitor`, `app_rw`, `app_ro`, `dba`) dosyalarını **yalnızca Node 1'de** çalıştırır; Node 2'ye replikasyonla geçer,
+3. `sql/01_schema.sql` (veritabanları `formdb` ve `sbtest`, 5 tablo), `sql/02_users_grants.sql` (`repl`, `monitor`, `app_rw`, `app_ro`, `dba`), `sql/04_triggers.sql` (6 tetikleyici) ve `sql/05_procedures.sql` (2 yordam) dosyalarını **yalnızca Node 1'de** çalıştırır; Node 2'ye replikasyonla geçer,
 4. Node 2'nin GTID olarak yetişmesini bekler ve iki node'un `SHOW REPLICA STATUS` özetini basar (IO/SQL `Yes`, `Seconds_Behind_Source: 0` beklenir).
 
-`seed.sh`, `sql/03_seed.sql`'i Node 1'de çalıştırır (Users doluysa atlar) ve iki node'daki satır sayılarını yan yana gösterir. Beklenen: 50 Users, 10 Forms, 125 Submissions, 375 SubmissionAnswers, 175 AuditLogs; iki sütun aynı olmalıdır.
+`seed.sh`, `sql/03_seed.sql`'i Node 1'de çalıştırır (Users doluysa atlar) ve iki node'daki satır sayılarını yan yana gösterir. Beklenen: 50 Users, 10 Forms, 125 Submissions, 375 SubmissionAnswers, 185 AuditLogs; iki sütun aynı olmalıdır.
 
 Replikasyonu sonradan izlemek için: `bash scripts/monitor_replication.sh [örnek=15] [aralık_sn=1] [--yuk]` → `results/replication/`.
 
@@ -105,6 +105,7 @@ Kalıcılık testi (PX-06): `docker restart vtys-proxysql` sonrası `bash script
 | AC-11 Yetkisiz erişim (S4) | Kişi 1 | `bash tests/run_sql_test.sh s4_unauthorized app_ro` | `results/s4_unauthorized/` |
 | Hata kodları (1062, 1451, 1452, 1290, 1142) | Kişi 3 | `bash scripts/error_demos.sh` | `results/errors/` |
 | AC-13 Backend sağlığı | Kişi 2 | `bash tests/ac13_backend_health.sh` | `results/ac13/` |
+| Tetikleyici, saklı yordam, hata yönetimi | Kişi 2 | `bash tests/db_objects.sh` ([veritabani.md](veritabani.md)) | `results/db_objects/` |
 | Web uygulaması uçtan uca | Kişi 1 | `bash tests/run_app_test.sh` ([uygulama.md](uygulama.md)) | `results/app/` |
 | S2 Node 2 arızası | Kişi 2 | `bash tests/s2_node2_failure.sh` | `results/s2/<zaman>/ozet.txt` |
 | AC-07, AC-09 Performans | Kişi 2 | `bash tests/perf/run_bench.sh` ardından `python tests/perf/analyze.py results/perf/<zaman>` | `results/perf/<zaman>/summary.md`, `graphs/*.png` |
@@ -140,6 +141,7 @@ docker compose --profile baseline down -v   # her şeyi sil (MySQL verisi dahil)
 | `Access denied ... caching_sha2_password` (ProxySQL üzerinden) | Kimlik doğrulama uyumsuzluğu riski; hesapları `mysql_native_password` ile oluşturun (MySQL 8.4'te `mysql_native_password=ON` gerekir) |
 | `replication_setup.sh`: "replikasyonu 60 sn içinde başlamadı" | `docker exec vtys-node2 mysql -uroot -p... -e "SHOW REPLICA STATUS\G"` ile `Last_IO_Error`'a bakın; eski veriyle çakışma varsa `docker compose --profile baseline down -v` ile sıfırlayıp baştan kurun |
 | Uygulamada form kaydederken "değer geçerli değil", durumlar `yayÄ±nda` gibi bozuk | Veritabanı 15.12.2026 öncesi `lib.sh` ile kurulmuş (istemci latin1). `docker compose --profile baseline down -v` ile sıfırlayıp baştan kurun |
+| Uygulamada gönderim eklerken hata, `PROCEDURE ... does not exist` veya `Unknown column 'detail'` | Veritabanı 16.12.2026 öncesi şemayla kurulmuş. `docker compose --profile baseline down -v` ile sıfırlayıp baştan kurun |
 | Uygulamaya girilemiyor | `.env` içinde `ADMIN_EMAIL` ve `ADMIN_PASSWORD` olmalı (`.env.example`'dan ekleyin), sonra `docker compose up -d app` |
 | İzleme sayfasında "ProxySQL istatistikleri okunamadı" | ProxySQL konteyneri eski yapılandırmayla açılmış: `docker compose up -d --force-recreate proxysql` ve `bash scripts/proxysql_setup.sh` |
 | Testlerde `APP_DB gerekli` hatası | `.env` içinde `APP_DB=formdb` olmalı |

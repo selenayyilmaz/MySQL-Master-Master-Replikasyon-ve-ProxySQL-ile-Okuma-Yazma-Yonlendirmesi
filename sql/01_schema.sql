@@ -2,7 +2,9 @@
 -- Uygulama veritabanı: formdb  (.env / .env.example içinde APP_DB=formdb olmalı)
 -- Yalnızca Node 1'de (yazıcı) çalıştırılır; GTID replikasyonu ile Node 2'ye akar.
 -- Tekrar çalıştırılabilir (IF NOT EXISTS).
--- Tablolar raporun 3.3 (final ER diyagramı) ve 4.2-a bölümüyle birebir aynıdır (DBR-01/02/09/10/12).
+-- Tablolar raporun 3.3 ve 4.2-a bölümündeki tasarımı izler (DBR-01/02/09/10/12).
+-- Final sürümde eklenenler: Users.phone, auth_provider, provider_user_id ve AuditLogs.detail (docs/veritabani.md).
+-- IF NOT EXISTS var olan tabloyu değiştirmez: eski kurulum 'docker compose down -v' ile sıfırlanmalıdır.
 
 CREATE DATABASE IF NOT EXISTS formdb
   CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
@@ -19,8 +21,13 @@ CREATE TABLE IF NOT EXISTS Users (
   user_id    INT AUTO_INCREMENT PRIMARY KEY,
   full_name  VARCHAR(100) NOT NULL,
   email      VARCHAR(150) NOT NULL,
+  phone            VARCHAR(20) NULL,                      -- SMS uyarıları için
+  auth_provider    ENUM('local','google') NOT NULL DEFAULT 'local',   -- giriş yöntemi
+  provider_user_id VARCHAR(255) NULL,                     -- Google hesabının değişmeyen kimliği (sub)
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  UNIQUE KEY uq_users_email (email)                       -- tekrar eden e-posta: hata 1062
+  UNIQUE KEY uq_users_email (email),                      -- tekrar eden e-posta: hata 1062
+  UNIQUE KEY uq_users_provider (auth_provider, provider_user_id),     -- bir Google hesabı tek kullanıcıya bağlanır
+  CONSTRAINT ck_users_phone CHECK (phone REGEXP '^[+]?[0-9 ]{10,19}$')   -- hatalı numara: hata 3819
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 CREATE TABLE IF NOT EXISTS Forms (
@@ -60,6 +67,7 @@ CREATE TABLE IF NOT EXISTS AuditLogs (
   log_id      INT AUTO_INCREMENT PRIMARY KEY,
   user_id     INT NOT NULL,                              -- işlemi yapan kullanıcı (DBR-11)
   action_type VARCHAR(50) NOT NULL,
+  detail      VARCHAR(600) NULL,                         -- değişen kayıt ve değerler (sql/04_triggers.sql doldurur)
   created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   KEY idx_audit_user_time (user_id, created_at),
   CONSTRAINT fk_audit_user FOREIGN KEY (user_id)

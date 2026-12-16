@@ -21,6 +21,7 @@ USER_ERRORS = {
     1452: "Seçilen bağlı kayıt bulunamadı.",
     1406: "Girilen değer izin verilenden uzun.",
     1265: "Girilen değer bu alan için geçerli değil.",
+    3819: "Telefon numarası 10-19 karakter olmalı; yalnızca rakam, boşluk ve baştaki + kullanılabilir.",
 }
 SIGNAL_ERROR = 1644     # saklı yordam/tetikleyicideki SIGNAL SQLSTATE '45000'
 

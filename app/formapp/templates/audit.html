@@ -2,7 +2,7 @@
 {% block title %}Denetim kayıtları{% endblock %}
 {% block content %}
 <div class="page-head"><div><h1>Denetim kayıtları</h1><p>{{ result.total }} kayıt</p></div></div>
-<div class="panel"><div class="table-responsive"><table class="table"><thead><tr><th>Zaman</th><th>Kullanıcı</th><th>İşlem</th></tr></thead><tbody>
-  {% for l in result.rows %}<tr><td class="muted">{{ l.created_at|dt }}</td><td>{{ l.full_name }} <span class="muted">{{ l.email }}</span></td><td><span class="tag">{{ l.action_type }}</span></td></tr>
-  {% else %}<tr><td colspan="3" class="empty">Henüz kayıt yok.</td></tr>{% endfor %}</tbody></table></div>{{ ui.pager(result) }}</div>
+<div class="panel"><div class="table-responsive"><table class="table"><thead><tr><th>Zaman</th><th>Kullanıcı</th><th>İşlem</th><th>Ayrıntı</th></tr></thead><tbody>
+  {% for l in result.rows %}<tr><td class="muted">{{ l.created_at|dt }}</td><td>{{ l.full_name }} <span class="muted">{{ l.email }}</span></td><td><span class="tag">{{ l.action_type }}</span></td><td>{{ l.detail or "–" }}</td></tr>
+  {% else %}<tr><td colspan="4" class="empty">Henüz kayıt yok.</td></tr>{% endfor %}</tbody></table></div>{{ ui.pager(result) }}</div>
 {% endblock %}

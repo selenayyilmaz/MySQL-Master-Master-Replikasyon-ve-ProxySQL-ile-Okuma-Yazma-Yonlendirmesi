@@ -1,4 +1,6 @@
 """Uygulama ekranları: özet, kullanıcılar, formlar, gönderimler, raporlar, denetim kayıtları."""
+import json
+
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 
 from . import db
@@ -13,7 +15,7 @@ SUBMISSION_STATUSES = ("beklemede", "tamamlandı", "iptal")
 
 # Veritabanı bir yazmayı reddederse dönülecek sayfa (bkz. __init__.database_error)
 FORM_PAGES = {"views.user_edit", "views.user_new", "views.form_edit", "views.form_new", "views.submission_new"}
-LIST_PAGE = {"views.user_delete": "views.users", "views.form_delete": "views.forms",
+LIST_PAGE = {"views.user_delete": "views.users", "views.user_transfer": "views.users", "views.form_delete": "views.forms",
              "views.submission_status": "views.submissions", "views.submission_delete": "views.submissions",
              "transfer.import_file": "transfer.page"}
 
@@ -100,7 +102,25 @@ def user_new():
 def user_edit(user_id):
     user = find_or_404("SELECT * FROM Users WHERE user_id = %s", user_id)
     saved = _save_user(user_id) if request.method == "POST" else None
-    return saved or render_template("user_form.html", user=user, is_new=False, has_phone="phone" in user)
+    if saved:
+        return saved
+    form_count = db.one("SELECT COUNT(*) AS n FROM Forms WHERE user_id = %s", (user_id,))["n"]
+    others = db.query("SELECT user_id, full_name, email FROM Users WHERE user_id <> %s ORDER BY full_name",
+                      (user_id,)) if form_count else []
+    return render_template("user_form.html", user=user, is_new=False, has_phone="phone" in user,
+                           form_count=form_count, others=others)
+
+
+@bp.post("/kullanicilar/<int:user_id>/devret")
+@login_required
+def user_transfer(user_id):
+    """Kullanıcının bütün formlarını sp_transfer_forms ile başka kullanıcıya devreder."""
+    target = request.form.get("to_user_id", type=int) or abort(400)
+    with db.transaction() as cur:
+        cur.execute("CALL sp_transfer_forms(%s, %s)", (user_id, target))
+        count = cur.fetchone()["transferred"]
+    flash(f"{count} form devredildi.", "success")
+    return redirect(url_for("views.users"))
 
 
 @bp.post("/kullanicilar/<int:user_id>/sil")
@@ -190,22 +210,14 @@ def form_delete(form_id):
 # --- Gönderimler ----------------------------------------------------------------------------
 
 def create_submission(form_id, answers):
-    """Gönderimi ve cevaplarını tek transaction'da yazar; biri başarısızsa hiçbiri kalmaz.
+    """Gönderimi ve cevaplarını sp_submit_form ile tek transaction'da yazar (sql/05_procedures.sql).
 
-    Kişi 2'nin form gönderme yordamı gelince bu fonksiyonun içi CALL ile değişecek.
-    Form yayında değilse None döner.
+    Kurallara uymayan istekte yordam SIGNAL verir, mesajı kullanıcıya __init__.database_error gösterir.
     """
+    payload = json.dumps([{"field": name, "value": value} for name, value in answers], ensure_ascii=False)
     with db.transaction() as cur:
-        # FOR UPDATE: kontrol ile yazma arasında form kapatılamasın
-        cur.execute("SELECT status FROM Forms WHERE form_id = %s FOR UPDATE", (form_id,))
-        form = cur.fetchone()
-        if form is None or form["status"] != "yayında":
-            return None
-        cur.execute("INSERT INTO Submissions (form_id, status) VALUES (%s, 'tamamlandı')", (form_id,))
-        submission_id = cur.lastrowid
-        cur.executemany("INSERT INTO SubmissionAnswers (submission_id, field_name, answer_value) VALUES (%s, %s, %s)",
-                        [(submission_id, name, value) for name, value in answers])
-    return submission_id
+        cur.execute("CALL sp_submit_form(%s, %s)", (form_id, payload))
+        return cur.fetchone()["submission_id"]
 
 
 @bp.get("/gonderimler")
@@ -230,10 +242,8 @@ def submission_new(form_id):
             flash("En az bir alanı doldurun.", "danger")
         else:
             submission_id = create_submission(form_id, answers)
-            if submission_id:
-                flash("Gönderim kaydedildi.", "success")
-                return redirect(url_for("views.submission_detail", submission_id=submission_id))
-            flash("Yalnızca yayındaki formlara gönderim yapılabilir.", "danger")
+            flash("Gönderim kaydedildi.", "success")
+            return redirect(url_for("views.submission_detail", submission_id=submission_id))
     # Şemada soru tablosu yok; alan adları formun önceki cevaplarından önerilir
     fields = [row["field_name"] for row in db.query(
         """SELECT a.field_name, MIN(a.answer_id) AS first_id FROM SubmissionAnswers a

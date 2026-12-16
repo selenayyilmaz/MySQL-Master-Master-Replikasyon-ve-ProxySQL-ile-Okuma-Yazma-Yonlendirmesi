@@ -27,12 +27,13 @@ Görüntüler `docs/ekran/uygulama/` altındadır.
 | `12_ozet.png` | **Özet.** Kullanıcı, form ve gönderim sayılarını, son gönderimleri ve durum dağılımını tek ekranda gösterir. Sayılar ilgili listelere bağlantıdır. |
 | `13_kullanicilar.png` | **Kullanıcılar.** Kullanıcılar aranır, eklenir, düzenlenir ve silinir. Aynı e-posta ikinci kez eklenemez (1062). Formu veya denetim kaydı olan kullanıcı silinemez (1451). |
 | `14_formlar.png`, `15_form_detay.png` | **Formlar.** Formlar başlık, sahip ve duruma göre filtrelenir. Detay sayfası formun gönderimlerini listeler. Form silinince gönderimleri de silinir (CASCADE). |
-| `17_gonderim_ekle.png`, `22_gonderim_detay.png` | **Gönderim ekleme.** Gönderim ve cevapları tek transaction'da yazılır, biri başarısız olursa hiçbiri kalmaz. Yalnızca yayındaki formlar gönderim kabul eder. |
+| `17_gonderim_ekle.png`, `22_gonderim_detay.png` | **Gönderim ekleme.** Gönderim ve cevapları saklı yordamla tek transaction'da yazılır, biri başarısız olursa hiçbiri kalmaz. Yalnızca yayındaki formlar gönderim kabul eder. |
 | `16_gonderimler.png` | **Gönderimler.** Tüm gönderimler duruma göre süzülür. Detay sayfasında cevaplar görülür ve durum değiştirilir. |
-| `18_raporlar.png` | **Raporlar.** İki karmaşık sorgunun sonucunu gösterir: form performansı ve ortalamanın üzerindeki form sahipleri. "Sorguyu göster" bağlantısı SQL'i ve kullanılan teknikleri açar. |
+| `18_raporlar.png` | **Raporlar.** Üç karmaşık sorgunun sonucunu gösterir: form performansı, ortalamanın üzerindeki form sahipleri ve haftalık gönderim eğilimi. "Sorguyu göster" bağlantısı SQL'i ve kullanılan teknikleri açar. |
 | `19_aktarim.png` | **Dışa / içe aktarma.** Kullanıcılar, formlar ve gönderimler JSON, XLSX ve XML olarak indirilir veya yüklenir. Var olan kayıtlar atlanır. Bir satır hatalıysa hiçbir kayıt yazılmaz. |
 | `20_izleme.png` | **İzleme.** Node durumu, replikasyon gecikmesi ve sorguların hostgroup dağılımı 3 saniyede bir yenilenir. 2 saniyelik gecikme eşiği grafikte kesikli çizgidir. |
-| `21_denetim.png` | **Denetim kayıtları.** AuditLogs tablosunu yeniden eskiye listeler: kim, ne zaman, hangi işlemi yaptı. |
+| `21_denetim.png` | **Denetim kayıtları.** AuditLogs tablosunu yeniden eskiye listeler: kim, ne zaman, hangi işlemi yaptı ve hangi değer değişti. Form ve gönderim kayıtlarını tetikleyiciler yazar. |
+| `23_form_devret.png` | **Formları devret.** Formu olan kullanıcı silinemez; formları tek işlemde başka kullanıcıya devredilir (saklı yordam). Her devir denetim kaydına geçer. |
 
 ## Google ile girişi açma
 
@@ -43,17 +44,13 @@ Görüntüler `docs/ekran/uygulama/` altındadır.
 
 Uygulamayı `127.0.0.1` ile değil `localhost` ile açın; Google adresi birebir karşılaştırır.
 
-## Kişi 2'nin veritabanı kodlarıyla bağlantı
+## Veritabanı nesneleriyle bağlantı
 
-| Gelecek parça | Uygulamadaki yeri |
-|---|---|
-| `Users.phone`, `auth_provider`, `provider_user_id` | Ek kod gerekmez. Sütunlar eklenince telefon alanı ekranlarda görünür, Google kimliği kaydedilir (`auth_provider = 'google'`). |
-| Form gönderme yordamı | `app/formapp/views.py` → `create_submission()` fonksiyonunun içi `CALL` ile değişir. `app_rw` hesabına `GRANT EXECUTE ON formdb.*` gerekir. |
-| Yordamlardaki `SIGNAL SQLSTATE '45000'` | Ek kod gerekmez. `MESSAGE_TEXT` kullanıcıya hata mesajı olarak gösterilir. |
-| AuditLogs tetikleyicileri | Ek kod gerekmez. Uygulama her yazmadan önce `SET @app_user_id = <kullanıcı>` çalıştırır; tetikleyici işlemi yapanı buradan okur. Uygulama dışından yazmalarda değer `NULL` olur, tetikleyici form sahibini kullanmalıdır. |
-| Kesinleşen karmaşık sorgular | `app/formapp/reports.py` → `REPORTS` listesi. Sorgu `SELECT` ile başlamalıdır; `WITH` ile başlayan sorgu `^SELECT` kuralına uymadığı için Node 1'e gider. |
+Tetikleyiciler, saklı yordamlar, hata yönetimi ve karmaşık sorgular: [veritabani.md](veritabani.md).
 
-Uygulama AuditLogs'a yalnızca tetikleyicinin göremeyeceği olayları yazar: giriş ve içe aktarma. Form ve gönderim değişiklikleri, tetikleyiciler eklenene kadar denetim kayıtlarında görünmez.
+- **Gönderim ekleme** `sp_submit_form`, **form devri** `sp_transfer_forms` yordamını çağırır. Yordamların `SIGNAL` mesajı kullanıcıya aynen gösterilir.
+- Uygulama her yazmadan önce `SET @app_user_id = <kullanıcı>` çalıştırır; tetikleyiciler işlemi yapanı buradan okur.
+- Uygulama AuditLogs'a yalnızca tetikleyicinin göremeyeceği olayları yazar: giriş ve içe aktarma.
 
 ## Test
 

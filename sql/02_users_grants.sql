@@ -19,7 +19,7 @@ GRANT REPLICATION CLIENT ON *.* TO 'monitor'@'%';
 
 -- Uygulama yazma hesabı: formdb'de veri işlemleri, sbtest'te performans testi için tam yetki
 CREATE USER IF NOT EXISTS 'app_rw'@'%' IDENTIFIED WITH mysql_native_password BY 'AppRw_Pass_2026';
-GRANT SELECT, INSERT, UPDATE, DELETE ON formdb.* TO 'app_rw'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE, EXECUTE ON formdb.* TO 'app_rw'@'%';   -- EXECUTE: sql/05_procedures.sql
 GRANT ALL PRIVILEGES ON sbtest.* TO 'app_rw'@'%';
 
 -- Uygulama okuma hesabı: yalnızca SELECT

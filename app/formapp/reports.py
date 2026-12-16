@@ -1,8 +1,7 @@
 """Rapor ekranındaki karmaşık sorgular.
 
-Kişi 2 (Enes) sorguları kesinleştirince yalnızca bu listedeki SQL'ler değişir; ekran, sütunları
-sorgu sonucundan üretir. Sorgular SELECT ile başlamalı (WITH ile başlayan sorgu ProxySQL'de
-'^SELECT' kuralına uymaz ve Node 1'e gider).
+Sütunları ekran sorgu sonucundan üretir. Sorgular SELECT ile başlamalı (WITH ile başlayan sorgu
+ProxySQL'de '^SELECT' kuralına uymaz ve Node 1'e gider). Açıklamalar: docs/veritabani.md
 """
 
 REPORTS = [
@@ -50,5 +49,29 @@ HAVING COUNT(s.submission_id) / COUNT(DISTINCT f.form_id) >
               FROM Forms f2 LEFT JOIN Submissions s2 ON s2.form_id = f2.form_id
               GROUP BY f2.form_id) t)
 ORDER BY `Gönderim` DESC, u.full_name""",
+    },
+    {
+        "title": "Haftalık gönderim eğilimi",
+        "description": "Son 8 haftada gelen gönderimler, bir önceki haftaya göre değişim, birikimli toplam ve "
+                       "haftanın en çok gönderim alan formu.",
+        "techniques": "Türetilmiş tablo (iç içe alt sorgu), LAG(), birikimli SUM() OVER, ROW_NUMBER() ile grup içi birinci",
+        "sql": """
+SELECT DATE_FORMAT(h.hafta, '%d.%m.%Y') AS `Hafta başı`,
+       h.adet AS `Gönderim`,
+       h.adet - LAG(h.adet) OVER (ORDER BY h.hafta) AS `Önceki haftaya göre`,
+       SUM(h.adet) OVER (ORDER BY h.hafta) AS `Birikimli`,
+       h.title AS `Haftanın formu`,
+       h.form_adet AS `Formun gönderimi`
+FROM (SELECT t.hafta, t.title, t.form_adet,
+             SUM(t.form_adet) OVER (PARTITION BY t.hafta) AS adet,
+             ROW_NUMBER() OVER (PARTITION BY t.hafta ORDER BY t.form_adet DESC, t.title) AS sira
+      FROM (SELECT DATE(s.submitted_at) - INTERVAL WEEKDAY(s.submitted_at) DAY AS hafta,
+                   f.form_id, f.title, COUNT(*) AS form_adet
+            FROM Submissions s
+            JOIN Forms f ON f.form_id = s.form_id
+            WHERE s.submitted_at >= CURDATE() - INTERVAL WEEKDAY(CURDATE()) + 49 DAY
+            GROUP BY hafta, f.form_id, f.title) t) h
+WHERE h.sira = 1
+ORDER BY h.hafta DESC""",
     },
 ]

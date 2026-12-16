@@ -13,4 +13,14 @@
   <input class="form-control mb-3" id="phone" name="phone" type="tel" maxlength="20" value="{{ user.phone or '' }}">{% endif %}
   <button class="btn btn-primary">Kaydet</button> <a class="btn btn-light" href="{{ url_for('views.users') }}">Vazgeç</a>
 </form>
+{% if form_count %}
+<form method="post" action="{{ url_for('views.user_transfer', user_id=user.user_id) }}" class="panel panel-body mt-4" style="max-width:560px">{{ ui.csrf() }}
+  <h2>Formları devret</h2>
+  <p class="muted">Bu kullanıcının {{ form_count }} formu var. Formu olan kullanıcı silinemez; formlarını başka bir kullanıcıya devredebilirsiniz.</p>
+  <label class="form-label" for="to_user_id">Yeni sahip</label>
+  <select class="form-select mb-3" id="to_user_id" name="to_user_id" required><option value="">Seçin</option>
+    {% for o in others %}<option value="{{ o.user_id }}">{{ o.full_name }} ({{ o.email }})</option>{% endfor %}</select>
+  <button class="btn btn-primary">Devret</button>
+</form>
+{% endif %}
 {% endblock %}

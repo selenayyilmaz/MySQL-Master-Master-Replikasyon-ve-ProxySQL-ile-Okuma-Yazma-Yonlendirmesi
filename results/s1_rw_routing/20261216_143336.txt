@@ -1,0 +1,47 @@
+s1_rw_routing (app_rw) - 2026-12-16 14:33:36
+--------------
+DELETE FROM Users WHERE email = 'test1@example.com'
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+INSERT INTO Users (full_name, email) VALUES ('Test Kullanici', 'test1@example.com')
+--------------
+
+Query OK, 1 row affected (0.00 sec)
+
+--------------
+SELECT SLEEP(1)
+--------------
+
++----------+
+| SLEEP(1) |
++----------+
+|        0 |
++----------+
+1 row in set (1.01 sec)
+
+--------------
+SELECT * FROM Users WHERE email = 'test1@example.com'
+--------------
+
++---------+----------------+-------------------+-------+---------------+------------------+---------------------+
+| user_id | full_name      | email             | phone | auth_provider | provider_user_id | created_at          |
++---------+----------------+-------------------+-------+---------------+------------------+---------------------+
+|     145 | Test Kullanici | test1@example.com | NULL  | local         | NULL             | 2026-12-16 14:33:37 |
++---------+----------------+-------------------+-------+---------------+------------------+---------------------+
+1 row in set (0.00 sec)
+
+Bye
+
+-- Hostgroup dağılımı (10 = Node 1, 20 = Node 2)
++-----------+--------------------------------------------------+------------+
+| hostgroup | digest_text                                      | count_star |
++-----------+--------------------------------------------------+------------+
+| 10        | INSERT INTO Users (full_name,email) VALUES (?,?) | 1          |
+| 10        | DELETE FROM Users WHERE email = ?                | 1          |
+| 10        | select @@version_comment limit ?                 | 1          |
+| 20        | SELECT * FROM Users WHERE email = ?              | 1          |
+| 20        | SELECT SLEEP(?)                                  | 1          |
++-----------+--------------------------------------------------+------------+
