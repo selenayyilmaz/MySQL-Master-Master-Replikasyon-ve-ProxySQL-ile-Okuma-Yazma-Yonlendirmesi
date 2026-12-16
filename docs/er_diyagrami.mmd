@@ -1,0 +1,47 @@
+erDiagram
+    Users ||--o{ Forms : "owns (owner_user_id)"
+    Users ||--o{ Submissions : "submits (user_id)"
+    Users ||--o{ AuditLogs : "triggers (user_id)"
+    Forms ||--o{ Submissions : "receives (form_id)"
+    Submissions ||--o{ SubmissionAnswers : "contains (submission_id)"
+
+    Users {
+        BIGINT user_id PK
+        VARCHAR full_name
+        VARCHAR email UK
+        VARCHAR phone "CHECK valid format"
+        ENUM auth_provider "local | google"
+        VARCHAR provider_user_id "UK with auth_provider"
+        TIMESTAMP created_at
+    }
+
+    Forms {
+        BIGINT form_id PK
+        BIGINT owner_user_id FK
+        VARCHAR title
+        TEXT description
+        TIMESTAMP created_at
+    }
+
+    Submissions {
+        BIGINT submission_id PK
+        BIGINT form_id FK
+        BIGINT user_id FK
+        TIMESTAMP submitted_at
+    }
+
+    SubmissionAnswers {
+        BIGINT answer_id PK
+        BIGINT submission_id FK
+        VARCHAR question_key
+        TEXT answer_text
+    }
+
+    AuditLogs {
+        BIGINT log_id PK
+        BIGINT user_id FK
+        VARCHAR action
+        VARCHAR detail "old -> new value"
+        TEXT details
+        TIMESTAMP created_at
+    }

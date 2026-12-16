@@ -1,0 +1,32 @@
+services:
+  alert:
+    build: ./alert
+    image: vtys-alert:latest
+    container_name: vtys-alert
+    hostname: alert
+    environment:
+      TZ: Europe/Istanbul
+      NODE1_HOST: node1
+      NODE2_HOST: node2
+      MONITOR_USER: ${MONITOR_USER:-monitor}
+      MONITOR_PASSWORD: ${MONITOR_PASSWORD:-Monitor_Pass_2026}
+      ALERT_LAG_THRESHOLD: ${ALERT_LAG_THRESHOLD:-2}
+      ALERT_CHECK_INTERVAL: ${ALERT_CHECK_INTERVAL:-5}
+      SMTP_HOST: ${SMTP_HOST:-smtp.gmail.com}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      ALERT_EMAIL_TO: ${ALERT_EMAIL_TO:-}
+    depends_on:
+      node1:
+        condition: service_healthy
+      node2:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      vtysnet:
+        ipv4_address: 172.28.0.60
+
+networks:
+  vtysnet:
+    external: true
