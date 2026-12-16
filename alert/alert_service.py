@@ -55,8 +55,8 @@ def send_email(subject: str, body: str) -> None:
         logging.error("E-posta gönderim hatası: %s", exc)
 
 
-def check_node(node: dict) -> list[str]:
-    issues = []
+def check_node(node: dict) -> str | None:
+    """Node sağlıklıysa None, sorun varsa hata açıklamasını döndürür."""
     name = node["name"]
     try:
         conn = pymysql.connect(
@@ -74,8 +74,7 @@ def check_node(node: dict) -> list[str]:
                 status = cur.fetchone()
 
         if not status:
-            issues.append(f"[{name}] SHOW REPLICA STATUS boş döndü (replikasyon yapılandırılmamış).")
-            return issues
+            return f"[{name}] SHOW REPLICA STATUS boş döndü (replikasyon yapılandırılmamış)."
 
         io_run = status.get("Replica_IO_Running")
         sql_run = status.get("Replica_SQL_Running")
@@ -83,20 +82,16 @@ def check_node(node: dict) -> list[str]:
         last_err = status.get("Last_Error") or status.get("Last_IO_Error")
 
         if io_run != "Yes" or sql_run != "Yes":
-            issues.append(
-                f"[{name}] Replikasyon thread durdu! IO={io_run}, SQL={sql_run}, Hata={last_err}"
-            )
-        elif lag is None:
-            issues.append(f"[{name}] Seconds_Behind_Source NULL döndü.")
-        elif int(lag) > LAG_THRESHOLD:
-            issues.append(
-                f"[{name}] Replikasyon gecikmesi eşiği aştı: {lag} sn (Eşik: {LAG_THRESHOLD} sn)"
-            )
+            return f"[{name}] Replikasyon thread durdu! IO={io_run}, SQL={sql_run}, Hata={last_err}"
+        if lag is None:
+            return f"[{name}] Seconds_Behind_Source NULL döndü."
+        if int(lag) > LAG_THRESHOLD:
+            return f"[{name}] Replikasyon gecikmesi eşiği aştı: {lag} sn (Eşik: {LAG_THRESHOLD} sn)"
 
     except Exception as exc:
-        issues.append(f"[{name}] NODE ERİŞİLEMİYOR (Down): {exc}")
+        return f"[{name}] NODE ERİŞİLEMİYOR (Down): {exc}"
 
-    return issues
+    return None
 
 
 def main() -> None:
@@ -108,8 +103,11 @@ def main() -> None:
     while True:
         current_issues = {}
         for node in NODES:
-            for issue in check_node(node):
-                key = f"{node['name']}:{issue.split(']')[1].strip()[:30]}"
+            issue = check_node(node)
+            if issue:
+                # Sabit anahtar: hata metni 'Connecting' -> 'No' olarak değişse bile
+                # sorun devam ettiği sürece sahte 'normale döndü' maili gitmez.
+                key = f"{node['name']}:health"
                 current_issues[key] = issue
 
         now = time.time()
@@ -119,7 +117,7 @@ def main() -> None:
                 last_alert_time[key] = now
                 timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
                 send_email(
-                    subject="[VTYS KRİTİK UYARI] MySQL Küme / Replikasyon Sorunu",
+                    subject=f"[VTYS KRİTİK UYARI] {key.split(':')[0]} Sorunu",
                     body=f"Zaman: {timestamp}\nDetay: {message}\n",
                 )
 
@@ -127,10 +125,11 @@ def main() -> None:
         for key in resolved:
             active_incidents.remove(key)
             last_alert_time.pop(key, None)
+            node_name = key.split(":")[0]
             timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
             send_email(
-                subject="[VTYS BİLGİ] MySQL Küme Durumu Normale Döndü",
-                body=f"Zaman: {timestamp}\nÇözülen durum: {key}\n",
+                subject=f"[VTYS BİLGİ] {node_name} Normale Döndü",
+                body=f"Zaman: {timestamp}\n{node_name} sunucusu ve replikasyon durumu normale döndü.\n",
             )
 
         time.sleep(CHECK_INTERVAL)

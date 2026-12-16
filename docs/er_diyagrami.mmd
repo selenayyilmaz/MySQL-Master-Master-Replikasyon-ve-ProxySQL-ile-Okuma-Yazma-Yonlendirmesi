@@ -1,47 +1,45 @@
 erDiagram
-    Users ||--o{ Forms : "owns (owner_user_id)"
-    Users ||--o{ Submissions : "submits (user_id)"
-    Users ||--o{ AuditLogs : "triggers (user_id)"
+    Users ||--o{ Forms : "creates (user_id)"
+    Users ||--o{ AuditLogs : "performs (user_id)"
     Forms ||--o{ Submissions : "receives (form_id)"
     Submissions ||--o{ SubmissionAnswers : "contains (submission_id)"
 
     Users {
-        BIGINT user_id PK
-        VARCHAR full_name
-        VARCHAR email UK
-        VARCHAR phone "CHECK valid format"
+        INT user_id PK "AUTO_INCREMENT"
+        VARCHAR full_name "VARCHAR(100) NOT NULL"
+        VARCHAR email UK "VARCHAR(150) NOT NULL"
+        VARCHAR phone "VARCHAR(20) NULL, CHECK regex"
         ENUM auth_provider "local | google"
-        VARCHAR provider_user_id "UK with auth_provider"
-        TIMESTAMP created_at
+        VARCHAR provider_user_id UK "VARCHAR(255) NULL"
+        DATETIME created_at "DEFAULT CURRENT_TIMESTAMP"
     }
 
     Forms {
-        BIGINT form_id PK
-        BIGINT owner_user_id FK
-        VARCHAR title
-        TEXT description
-        TIMESTAMP created_at
+        INT form_id PK "AUTO_INCREMENT"
+        INT user_id FK "NOT NULL, ON DELETE RESTRICT"
+        VARCHAR title "VARCHAR(200) NOT NULL"
+        ENUM status "taslak | yayında | kapalı"
+        DATETIME created_at "DEFAULT CURRENT_TIMESTAMP"
     }
 
     Submissions {
-        BIGINT submission_id PK
-        BIGINT form_id FK
-        BIGINT user_id FK
-        TIMESTAMP submitted_at
+        INT submission_id PK "AUTO_INCREMENT"
+        INT form_id FK "NOT NULL, ON DELETE CASCADE"
+        ENUM status "beklemede | tamamlandı | iptal"
+        DATETIME submitted_at "DEFAULT CURRENT_TIMESTAMP"
     }
 
     SubmissionAnswers {
-        BIGINT answer_id PK
-        BIGINT submission_id FK
-        VARCHAR question_key
-        TEXT answer_text
+        INT answer_id PK "AUTO_INCREMENT"
+        INT submission_id FK "NOT NULL, ON DELETE CASCADE"
+        VARCHAR field_name "VARCHAR(100) NOT NULL"
+        TEXT answer_value "NULL"
     }
 
     AuditLogs {
-        BIGINT log_id PK
-        BIGINT user_id FK
-        VARCHAR action
-        VARCHAR detail "old -> new value"
-        TEXT details
-        TIMESTAMP created_at
+        INT log_id PK "AUTO_INCREMENT"
+        INT user_id FK "NOT NULL, ON DELETE RESTRICT"
+        VARCHAR action_type "VARCHAR(50) NOT NULL"
+        VARCHAR detail "VARCHAR(600) NULL"
+        DATETIME created_at "DEFAULT CURRENT_TIMESTAMP"
     }

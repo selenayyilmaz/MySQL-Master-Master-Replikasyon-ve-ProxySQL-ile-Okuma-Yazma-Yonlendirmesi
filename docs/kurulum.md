@@ -146,3 +146,12 @@ docker compose --profile baseline down -v   # her şeyi sil (MySQL verisi dahil)
 | İzleme sayfasında "ProxySQL istatistikleri okunamadı" | ProxySQL konteyneri eski yapılandırmayla açılmış: `docker compose up -d --force-recreate proxysql` ve `bash scripts/proxysql_setup.sh` |
 | Testlerde `APP_DB gerekli` hatası | `.env` içinde `APP_DB=formdb` olmalı |
 | Git Bash'te yol hataları | Betikler `MSYS_NO_PATHCONV=1` ayarlar; komutları doğrudan yazarken siz de `export MSYS_NO_PATHCONV=1` yapın |
+
+## 8. Otomatik Uyarı (Alert) Servisi
+
+Web uygulamasından bağımsız olarak çalışan Python servisi (`alert/alert_service.py`), node kesintisi veya 2 saniyeyi aşan replikasyon gecikmesinde SMTP üzerinden e-posta gönderir. Başlatmak için `.env` dosyasında `SMTP_USER`, `SMTP_PASSWORD` ve `ALERT_EMAIL_TO` alanlarını doldurup şu komutu çalıştırın:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.alert.yml up -d --build alert
+docker logs -f vtys-alert
+```
