@@ -1,0 +1,44 @@
+sysbench 1.0.20 (using system LuaJIT 2.1.0-beta3)
+
+Running the test with following options:
+Number of threads: 8
+Report intermediate results every 10 second(s)
+Initializing random number generator from current time
+
+
+Initializing worker threads...
+
+Threads started!
+
+[ 10s ] thds: 8 tps: 348.36 qps: 1395.35 (r/w/o: 0.00/1395.05/0.30) lat (ms,95%): 30.26 err/s: 0.10 reconn/s: 0.00
+[ 20s ] thds: 8 tps: 349.70 qps: 1399.02 (r/w/o: 0.00/1398.72/0.30) lat (ms,95%): 28.67 err/s: 0.10 reconn/s: 0.00
+[ 30s ] thds: 8 tps: 350.99 qps: 1404.37 (r/w/o: 0.00/1404.07/0.30) lat (ms,95%): 28.67 err/s: 0.00 reconn/s: 0.00
+[ 40s ] thds: 8 tps: 352.41 qps: 1409.32 (r/w/o: 0.00/1409.22/0.10) lat (ms,95%): 28.67 err/s: 0.10 reconn/s: 0.00
+[ 50s ] thds: 8 tps: 363.80 qps: 1454.61 (r/w/o: 0.00/1454.31/0.30) lat (ms,95%): 27.17 err/s: 0.00 reconn/s: 0.00
+[ 60s ] thds: 8 tps: 365.80 qps: 1463.69 (r/w/o: 0.00/1463.39/0.30) lat (ms,95%): 27.17 err/s: 0.20 reconn/s: 0.00
+SQL statistics:
+    queries performed:
+        read:                            0
+        write:                           85275
+        other:                           16
+        total:                           85291
+    transactions:                        21319  (355.22 per sec.)
+    queries:                             85291  (1421.13 per sec.)
+    ignored errors:                      5      (0.08 per sec.)
+    reconnects:                          0      (0.00 per sec.)
+
+General statistics:
+    total time:                          60.0155s
+    total number of events:              21319
+
+Latency (ms):
+         min:                                   13.85
+         avg:                                   22.52
+         max:                                   99.30
+         95th percentile:                       28.67
+         sum:                               480018.23
+
+Threads fairness:
+    events (avg/stddev):           2664.8750/11.44
+    execution time (avg/stddev):   60.0023/0.00
+

@@ -60,20 +60,22 @@
       $('servers').innerHTML = $('digests').innerHTML = '';
       return;
     }
-    const write = px.totals[10], read = px.totals[20], total = write + read;
+    const write = px.totals[10], read = px.totals[20], cache = px.totals[-1] || 0, total = write + read + cache;
     const percent = value => total ? 100 * value / total : 0;
     const label = value => percent(value).toFixed(1).replace('.', ',');
     $('split').innerHTML = `
-      <div class="split mb-2"><i class="hg10" style="width:${percent(write)}%"></i><i class="hg20" style="width:${percent(read)}%"></i></div>
+      <div class="split mb-2"><i class="hg10" style="width:${percent(write)}%"></i><i class="hg20" style="width:${percent(read)}%"></i><i class="hg-1" style="width:${percent(cache)}%"></i></div>
       <div class="d-flex flex-wrap justify-content-between gap-2">
         <span><span class="dot hg10"></span>HG10, Node 1: <b>${number(write)}</b> sorgu (%${label(write)})</span>
-        <span><span class="dot hg20"></span>HG20, Node 2: <b>${number(read)}</b> sorgu (%${label(read)})</span></div>`;
+        <span><span class="dot hg20"></span>HG20, okuma (Node 2 + Node 1): <b>${number(read)}</b> sorgu (%${label(read)})</span>
+        <span><span class="dot hg-1"></span>Önbellek, veritabanına gitmedi: <b>${number(cache)}</b> sorgu (%${label(cache)})</span></div>`;
     $('servers').innerHTML = px.servers.map(s => `<tr><td>HG${esc(s.hostgroup)}</td><td>${esc(s.srv_host)}</td>
       <td><span class="tag ${s.status === 'ONLINE' ? 'good' : 'bad'}">${esc(s.status)}</span></td>
       <td class="num">${number(s.Queries)}</td><td class="num">${number(s.ConnERR)}</td></tr>`).join('');
     $('digests').innerHTML = px.digests.map(d => {
       const text = d.digest_text.length > 140 ? d.digest_text.slice(0, 140) + '…' : d.digest_text;
-      return `<tr><td class="text-nowrap"><span class="dot hg${d.hostgroup}"></span>HG${d.hostgroup}</td>
+      const hg = d.hostgroup === -1 ? 'Önbellek' : `HG${d.hostgroup}`;
+      return `<tr><td class="text-nowrap"><span class="dot hg${d.hostgroup}"></span>${hg}</td>
         <td><code class="sql">${esc(text)}</code></td><td class="num">${number(d.count_star)}</td>
         <td class="num">${esc(String(d.avg_ms).replace('.', ','))}</td></tr>`;
     }).join('');

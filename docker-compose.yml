@@ -84,10 +84,12 @@ services:
         condition: service_healthy
       node2:
         condition: service_healthy
+    # Final sürüm: 1 CPU'da ProxySQL okuma yükünde %96-99 dolulukla darboğaz oluyordu
+    # (results/perf/20261212_164129). Gerçek kurulumda ProxySQL ayrı bir makinedir; node'larla aynı 2 CPU.
     deploy:
       resources:
         limits:
-          cpus: "1"
+          cpus: "2"
           memory: 512m
     restart: unless-stopped
     networks:

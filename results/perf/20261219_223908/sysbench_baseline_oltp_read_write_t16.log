@@ -1,0 +1,44 @@
+sysbench 1.0.20 (using system LuaJIT 2.1.0-beta3)
+
+Running the test with following options:
+Number of threads: 16
+Report intermediate results every 10 second(s)
+Initializing random number generator from current time
+
+
+Initializing worker threads...
+
+Threads started!
+
+[ 10s ] thds: 16 tps: 559.54 qps: 10102.23 (r/w/o: 7861.19/2240.34/0.70) lat (ms,95%): 38.94 err/s: 0.40 reconn/s: 0.00
+[ 20s ] thds: 16 tps: 538.60 qps: 9695.23 (r/w/o: 7540.65/2153.89/0.70) lat (ms,95%): 41.85 err/s: 0.10 reconn/s: 0.00
+[ 30s ] thds: 16 tps: 525.51 qps: 9464.44 (r/w/o: 7361.39/2102.05/1.00) lat (ms,95%): 41.10 err/s: 0.20 reconn/s: 0.00
+[ 40s ] thds: 16 tps: 519.39 qps: 9355.53 (r/w/o: 7277.07/2077.66/0.80) lat (ms,95%): 44.17 err/s: 0.40 reconn/s: 0.00
+[ 50s ] thds: 16 tps: 543.20 qps: 9786.84 (r/w/o: 7611.53/2173.81/1.50) lat (ms,95%): 39.65 err/s: 0.60 reconn/s: 0.00
+[ 60s ] thds: 16 tps: 570.40 qps: 10270.92 (r/w/o: 7989.41/2280.70/0.80) lat (ms,95%): 36.24 err/s: 0.20 reconn/s: 0.00
+SQL statistics:
+    queries performed:
+        read:                            456428
+        write:                           130334
+        other:                           55
+        total:                           586817
+    transactions:                        32583  (542.85 per sec.)
+    queries:                             586817 (9776.60 per sec.)
+    ignored errors:                      19     (0.32 per sec.)
+    reconnects:                          0      (0.00 per sec.)
+
+General statistics:
+    total time:                          60.0218s
+    total number of events:              32583
+
+Latency (ms):
+         min:                                   18.01
+         avg:                                   29.47
+         max:                                  114.78
+         95th percentile:                       40.37
+         sum:                               960123.62
+
+Threads fairness:
+    events (avg/stddev):           2036.4375/6.25
+    execution time (avg/stddev):   60.0077/0.01
+

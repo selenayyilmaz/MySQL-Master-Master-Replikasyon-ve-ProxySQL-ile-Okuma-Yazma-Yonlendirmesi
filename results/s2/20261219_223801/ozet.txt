@@ -1,0 +1,24 @@
+S2 - Node 2 arızası özeti (2026-12-19 22:38:59)
+Node 2 durdurma   : 22:38:08
+Node 2 başlatma   : 22:38:39
+Okumalar node2'ye döndü: 22:38:53  (başlatmadan 14 sn sonra)
+
+Aşama / tip / sonuç dağılımı:
+  geri_donus okuma OK              10
+  node2_kapali okuma OK            13
+  node2_kapali yazma OK            13
+  normal okuma OK                  3
+  normal yazma OK                  3
+  sonrasi okuma OK                 3
+  sonrasi yazma OK                 3
+
+Node 2 kapalıyken yazma (HG10) hatası: 0 adet
+Node 2 kapalıyken okuma (HG20) hatası: 0 adet
+
+Replikasyon (node2, geri dönüş sonrası):
+           Replica_IO_Running: Yes
+          Replica_SQL_Running: Yes
+                   Last_Error: 
+        Seconds_Behind_Source: 0
+                Last_IO_Error: 
+               Last_SQL_Error: 

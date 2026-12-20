@@ -1,0 +1,34 @@
+Ağ ve port doğrulaması - 2026-12-19 22:36:36
+
+Konteynerler ve IP adresleri:
+  vtys-node1  172.28.0.11  durum=running
+  vtys-node2  172.28.0.12  durum=running
+  vtys-proxysql  172.28.0.20  durum=running
+  vtys-baseline  (yok / başlatılmadı)
+  vtys-bench  172.28.0.40  durum=running
+
+ICMP (bench -> node'lar):
+  ping node1                                                 beklenen=ok      sonuç=ok      GEÇTİ
+  ping node2                                                 beklenen=ok      sonuç=ok      GEÇTİ
+  ping proxysql                                              beklenen=ok      sonuç=ok      GEÇTİ
+
+TCP portları (bench konteynerinden, yani ağ üzerinden):
+  node1:3306 (MySQL)                                         beklenen=ok      sonuç=ok      GEÇTİ
+  node2:3306 (MySQL)                                         beklenen=ok      sonuç=ok      GEÇTİ
+  proxysql:6033 (uygulama)                                   beklenen=ok      sonuç=ok      GEÇTİ
+  proxysql:6032 (admin, ağdan KAPALI olmalı)               beklenen=kapali  sonuç=kapali  GEÇTİ
+
+ProxySQL admin (proxysql konteyneri içinden 127.0.0.1:6032):
+  admin arayüzü loopback'te erişilebilir                  beklenen=ok      sonuç=ok      GEÇTİ
+  admin-mysql_ifaces = 127.0.0.1:6032;/run/proxysql/admin.sock
+  mysql-interfaces   = 0.0.0.0:6033
+
+Host'a yayınlanan portlar:
+vtys-app: 127.0.0.1:5000->5000/tcp
+vtys-proxysql: 127.0.0.1:6033->6033/tcp
+vtys-node1: 127.0.0.1:3307->3306/tcp
+vtys-node2: 127.0.0.1:3308->3306/tcp
+vtys-bench: 
+
+SONUÇ: TÜM KONTROLLER GEÇTİ
+[2026-12-19 22:36:40] Kaydedildi: results/network/20261219_223636.txt

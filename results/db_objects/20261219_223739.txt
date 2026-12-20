@@ -1,0 +1,64 @@
+Tetikleyici ve saklı yordam testi - 2026-12-19 22:37:39
+
+== Tetikleyiciler ==
+  GEÇTİ  form ekleme kaydedilir, @app_user_id yoksa form sahibi yazılır
+         339 form_insert Form #37 "dbtest_20261219_223739" (taslak)
+  GEÇTİ  güncelleme işlemi yapan kullanıcıyla ve eski/yeni değerle kaydedilir
+         341 form_update Form #37 durum: taslak -> yayında
+  GEÇTİ  değişiklik yapmayan UPDATE kayıt üretmez (1245)
+
+== sp_submit_form ==
+  GEÇTİ  gönderim ve 2 cevap sırasıyla yazılır (Görüş=Çok iyi,Puan=5)
+  GEÇTİ  gönderimi tetikleyici kaydeder
+         341 submission_insert Gönderim #265 (tamamlandı), form #37
+  GEÇTİ  uzun alan adı özgün hatayla reddedilir (RESIGNAL, 1265)
+         ERROR 1265 (01000) at line 1: Data truncated for column 'field_name' at row 2
+  GEÇTİ  boş cevap listesi reddedilir (SIGNAL)
+         ERROR 1644 (45000) at line 1: En az bir alanı doldurun.
+  GEÇTİ  olmayan form reddedilir (SIGNAL)
+         ERROR 1644 (45000) at line 1: Form bulunamadı.
+  GEÇTİ  kilitli form anlaşılır mesaj verir (1205 HANDLER)
+         ERROR 1644 (45000) at line 1: Form şu anda başka bir işlemde kullanılıyor, tekrar deneyin.
+  GEÇTİ  hatalı çağrılar hiçbir tabloda iz bırakmaz (gönderim/cevap/denetim) (127/380/1246)
+
+== sp_transfer_forms ==
+  GEÇTİ  formu olan kullanıcı silinemez
+         ERROR 1451 (23000) at line 1: Cannot delete or update a parent row: a foreign key constraint fails (`formdb`.`AuditLogs`, CONSTRAINT `fk_audit_user` FOREIGN KEY (`user_id`) REFERENCES `Users` (`user_id`) ON DELETE RESTRICT)
+  GEÇTİ  aynı kullanıcıya devir reddedilir
+         ERROR 1644 (45000) at line 1: Formlar aynı kullanıcıya devredilemez.
+  GEÇTİ  olmayan kullanıcıya devir reddedilir
+         ERROR 1644 (45000) at line 1: Kullanıcı bulunamadı.
+  GEÇTİ  formu olmayan kullanıcıdan devir reddedilir
+         ERROR 1644 (45000) at line 1: Bu kullanıcının devredilecek formu yok.
+  GEÇTİ  formlar devredilir (1)
+  GEÇTİ  devir denetim kaydına yazılır
+         341 form_update Form #37 sahip: #339 -> #343
+
+== Durum, silme ve yetki ==
+  GEÇTİ  gönderim durumu değişikliği kaydedilir
+         341 submission_update Gönderim #265 durum: tamamlandı -> iptal
+  GEÇTİ  kapalı forma gönderim reddedilir (SIGNAL)
+         ERROR 1644 (45000) at line 1: Yalnızca yayındaki formlara gönderim yapılabilir.
+  GEÇTİ  app_ro yordam çalıştıramaz (1370)
+         ERROR 1370 (42000) at line 1: execute command denied to user 'app_ro'@'%' for routine 'formdb.sp_transfer_forms'
+  GEÇTİ  form silme, CASCADE ile silinen gönderim sayısıyla kaydedilir
+         341 form_delete Form #37 "dbtest_20261219_223739", birlikte silinen gönderim: 1
+
+== Yeni Users sütunları ==
+  GEÇTİ  hatalı telefon reddedilir (CHECK, 3819)
+         ERROR 3819 (HY000) at line 1: Check constraint 'ck_users_phone' is violated.
+  GEÇTİ  geçerli telefon kabul edilir (+90 500 000 00 99)
+  GEÇTİ  aynı Google kimliği ikinci kullanıcıya bağlanamaz (1062)
+         ERROR 1062 (23000) at line 1: Duplicate entry 'google-dbtest_20261219_223739' for key 'Users.uq_users_provider'
+
+== Temizlik ve replikasyon ==
+  GEÇTİ  test kayıtları silindi (0)
+  GEÇTİ  tablolar iki node'da aynı, tetikleyici Node 2'de ikinci kez çalışmadı (formdb.Users	1959692611
+formdb.Forms	844990926
+formdb.Submissions	2436820549
+formdb.SubmissionAnswers	3605801644
+formdb.AuditLogs	3109643922)
+  GEÇTİ  Node 2'de de 6 tetikleyici ve 2 yordam var (6 tetikleyici, 2 yordam)
+
+SONUÇ: TÜM KONTROLLER GEÇTİ
+[2026-12-19 22:37:56] Kaydedildi: results/db_objects/20261219_223739.txt

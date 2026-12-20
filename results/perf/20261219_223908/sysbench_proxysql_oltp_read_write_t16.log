@@ -1,0 +1,44 @@
+sysbench 1.0.20 (using system LuaJIT 2.1.0-beta3)
+
+Running the test with following options:
+Number of threads: 16
+Report intermediate results every 10 second(s)
+Initializing random number generator from current time
+
+
+Initializing worker threads...
+
+Threads started!
+
+[ 10s ] thds: 16 tps: 342.15 qps: 6184.36 (r/w/o: 4813.17/1370.99/0.20) lat (ms,95%): 62.19 err/s: 0.20 reconn/s: 0.00
+[ 20s ] thds: 16 tps: 332.71 qps: 5992.55 (r/w/o: 4661.20/1330.96/0.40) lat (ms,95%): 64.47 err/s: 0.10 reconn/s: 0.00
+[ 30s ] thds: 16 tps: 334.70 qps: 6030.42 (r/w/o: 4690.31/1339.20/0.90) lat (ms,95%): 65.65 err/s: 0.30 reconn/s: 0.00
+[ 40s ] thds: 16 tps: 325.50 qps: 5859.62 (r/w/o: 4557.02/1302.41/0.20) lat (ms,95%): 66.84 err/s: 0.00 reconn/s: 0.00
+[ 50s ] thds: 16 tps: 326.20 qps: 5876.66 (r/w/o: 4572.37/1303.49/0.80) lat (ms,95%): 64.47 err/s: 0.40 reconn/s: 0.00
+[ 60s ] thds: 16 tps: 321.20 qps: 5785.61 (r/w/o: 4499.43/1285.58/0.60) lat (ms,95%): 68.05 err/s: 0.30 reconn/s: 0.00
+SQL statistics:
+    queries performed:
+        read:                            277956
+        write:                           79372
+        other:                           31
+        total:                           357359
+    transactions:                        19841  (330.43 per sec.)
+    queries:                             357359 (5951.41 per sec.)
+    ignored errors:                      13     (0.22 per sec.)
+    reconnects:                          0      (0.00 per sec.)
+
+General statistics:
+    total time:                          60.0447s
+    total number of events:              19841
+
+Latency (ms):
+         min:                                   24.65
+         avg:                                   48.40
+         max:                                  107.00
+         95th percentile:                       64.47
+         sum:                               960296.71
+
+Threads fairness:
+    events (avg/stddev):           1240.0625/18.65
+    execution time (avg/stddev):   60.0185/0.01
+

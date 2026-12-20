@@ -2,7 +2,21 @@
 
 Sütunları ekran sorgu sonucundan üretir. Sorgular SELECT ile başlamalı (WITH ile başlayan sorgu
 ProxySQL'de '^SELECT' kuralına uymaz ve Node 1'e gider). Açıklamalar: docs/veritabani.md
+
+Okuma yükünü azaltma (final sürüm): cached() sorgunun başına 'SELECT /* rapor_onbellek */' işaretini koyar.
+ProxySQL'in 2 numaralı kuralı (proxysql/01_servers_users_rules.sql) bu sorguların sonucunu 10 sn saklar;
+bu sürede Raporlar ekranı veritabanına hiç gitmeden açılır. Kullanıcı az önce yazdıysa işaret eklenmez.
 """
+
+CACHE_HINT = "/* rapor_onbellek */"
+
+
+def cached(sql):
+    """SELECT ... -> SELECT /* rapor_onbellek */ ... (ProxySQL sorgu önbelleği kuralı bu işarete bakar)."""
+    text = sql.lstrip()
+    assert text[:6].upper() == "SELECT"
+    return f"SELECT {CACHE_HINT}{text[6:]}"
+
 
 REPORTS = [
     {

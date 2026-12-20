@@ -75,6 +75,7 @@ h1 .tag { vertical-align: middle; margin-left: .4rem; letter-spacing: 0; }
 .dot.bad { background: #c93c31; }
 .hg10 { background: var(--brand); }
 .hg20 { background: var(--read); }
+.hg-1 { background: #c9a227; }   /* ProxySQL sorgu önbelleği */
 .facts { display: grid; grid-template-columns: auto 1fr; gap: .4rem 1.25rem; margin: 0; }
 .facts dt { font-weight: 400; color: var(--muted); }
 .facts dd { margin: 0; text-align: right; overflow-wrap: anywhere; }

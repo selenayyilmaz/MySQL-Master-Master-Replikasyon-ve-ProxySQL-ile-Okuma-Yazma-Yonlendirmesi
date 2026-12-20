@@ -55,10 +55,15 @@ def close(_exc=None):
         connection.close()
 
 
+def is_fresh():
+    """Kullanıcı son READ_YOUR_WRITES_SECONDS içinde yazdıysa True: okumalar Node 1'den, önbelleksiz yapılır."""
+    return has_request_context() and session.get("fresh_until", 0) > time.time()
+
+
 def query(sql, args=None):
     """SELECT çalıştırır, satırları dict listesi olarak döndürür."""
     connection = get()
-    fresh = has_request_context() and session.get("fresh_until", 0) > time.time()
+    fresh = is_fresh()
     if fresh:
         connection.begin()
     with connection.cursor() as cur:

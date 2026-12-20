@@ -118,6 +118,9 @@ check("formları devredilen kullanıcı silinebilir", "silindi" in alert(post(f"
 print("Raporlar")
 r = get("/raporlar")
 check("üç karmaşık sorgu da sonuç döndürür", r.text.count("<thead>") == 3 and "Bu rapor için kayıt yok" not in r.text)
+time.sleep(3.5)   # yazmadan sonraki 3 sn (read-your-writes) geçsin: raporlar önbellek işaretiyle gider
+first, second = get("/raporlar"), get("/raporlar")
+check("önbellekten gelen rapor aynı sonucu verir", first.text.count("<thead>") == 3 and first.text == second.text)
 
 print("Dışa / içe aktarma")
 exports = {}
@@ -159,7 +162,8 @@ check("Node 1 yazılabilir, Node 2 read_only", [n.get("read_only") for n in data
 px = data["proxysql"]
 check("ProxySQL istatistikleri okunur, iki arka uç ONLINE",
       px["online"] and {s["status"] for s in px["servers"]} == {"ONLINE"}, px)
-check("hostgroup dağılımı: HG10 ve HG20 sorguları var", px["online"] and min(px["totals"].values()) > 0, px)
+check("hostgroup dağılımı: HG10 ve HG20 sorguları var", px["online"] and px["totals"]["10"] > 0 and px["totals"]["20"] > 0, px)
+check("rapor sorguları ProxySQL önbelleğinden yanıtlandı (hostgroup -1)", px["online"] and px["totals"]["-1"] > 0, px)
 writes = [d for d in px.get("digests", []) if d["digest_text"].startswith(("INSERT", "UPDATE", "DELETE"))]
 check("yazma sorguları yalnızca HG10'da", all(d["hostgroup"] == 10 for d in writes), writes)
 

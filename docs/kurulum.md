@@ -108,9 +108,10 @@ Kalıcılık testi (PX-06): `docker restart vtys-proxysql` sonrası `bash script
 | Tetikleyici, saklı yordam, hata yönetimi | Kişi 2 | `bash tests/db_objects.sh` ([veritabani.md](veritabani.md)) | `results/db_objects/` |
 | Web uygulaması uçtan uca | Kişi 1 | `bash tests/run_app_test.sh` ([uygulama.md](uygulama.md)) | `results/app/` |
 | S2 Node 2 arızası | Kişi 2 | `bash tests/s2_node2_failure.sh` | `results/s2/<zaman>/ozet.txt` |
+| Rapor önbelleği (okuma yükü) | Kişi 2 | `bash tests/report_cache.sh [N]` | `results/report_cache/` |
 | AC-07, AC-09 Performans | Kişi 2 | `bash tests/perf/run_bench.sh` ardından `python tests/perf/analyze.py results/perf/<zaman>` | `results/perf/<zaman>/summary.md`, `graphs/*.png` |
 
-S2 testi Node 2'yi gerçekten durdurur ve yeniden başlatır; diğer testlerle aynı anda çalıştırılmamalıdır. Node 2 kapalıyken HG20'de başka sunucu olmadığı için okumalar hata verir (otomatik failover kapsam dışı); yazmalar Node 1 üzerinden sürer.
+S2 testi Node 2'yi gerçekten durdurur ve yeniden başlatır; diğer testlerle aynı anda çalıştırılmamalıdır. Node 2 kapalıyken okumalar HG20'deki Node 1'den sürer (final sürüm, O-03); yazmalar Node 1 üzerinden sürer. Otomatik yazıcı failover'ı kapsam dışıdır.
 
 ### Performans testi ayrıntısı
 

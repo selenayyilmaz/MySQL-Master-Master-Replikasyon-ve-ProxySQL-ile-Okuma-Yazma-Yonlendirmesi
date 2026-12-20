@@ -7,7 +7,8 @@ Yönetici hesabı `.env` içindeki `ADMIN_EMAIL` / `ADMIN_PASSWORD` değerleridi
 
 | İşlem | Yol | Nereye gider |
 |---|---|---|
-| Listeleme, rapor (`SELECT`) | ProxySQL 6033, `app_rw` | HG20, Node 2 |
+| Listeleme (`SELECT`) | ProxySQL 6033, `app_rw` | HG20: Node 2 (ağırlık 2), Node 1 (ağırlık 1) |
+| Raporlar ekranındaki karmaşık sorgular | `SELECT /* rapor_onbellek */ ...` | ProxySQL sorgu önbelleği (10 sn), yoksa HG20 |
 | Ekleme, güncelleme, silme | ProxySQL 6033, `app_rw`, transaction içinde | HG10, Node 1 |
 | Yazmadan sonraki 3 sn içinde aynı kullanıcının okumaları | transaction içinde `SELECT` | HG10, Node 1 |
 | İzleme: node durumu, gecikme | Node'lara doğrudan, `monitor` hesabı | Node 1 ve Node 2 |
@@ -15,7 +16,8 @@ Yönetici hesabı `.env` içindeki `ADMIN_EMAIL` / `ADMIN_PASSWORD` değerleridi
 
 - Üçüncü satır, kullanıcının az önce kaydettiği veriyi Node 2 henüz yetişmemişken "kayıp" görmesini önler.
 - 6032 portu ağa kapalı kalır. Panel, yalnızca `proxysql` ve `app` konteynerlerinin paylaştığı `/run/proxysql/admin.sock` soketini kullanır.
-- Node 2 kapalıyken okuma sayfaları yaklaşık 10 sn sonra açıklamalı hata verir (otomatik failover kapsam dışı). İzleme sayfası çalışmayı sürdürür ve düşen node'u gösterir.
+- Node 1, HG20'de ikincil okuyucudur (O-03, final sürüm). Node 2 kapalıyken okuma sayfaları Node 1'den çalışmaya devam eder (S2: 0 okuma hatası). İzleme sayfası düşen node'u gösterir.
+- Rapor önbelleği: `reports.py` içindeki `cached()` sorgunun başına `/* rapor_onbellek */` ekler; ProxySQL kural 2 sonucu 10 sn saklar. Kullanıcı son 3 sn içinde yazdıysa işaret eklenmez, rapor güncel veriden hesaplanır. İzleme ekranında önbellekten yanıtlanan sorgular "Önbellek" (hostgroup -1) olarak görünür. Ölçüm: `bash tests/report_cache.sh`.
 
 ## Ekranlar ve özellikler (rapor ve sunum için)
 

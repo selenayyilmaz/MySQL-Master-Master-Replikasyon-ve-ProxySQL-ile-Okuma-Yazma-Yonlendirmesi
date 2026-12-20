@@ -46,6 +46,7 @@ mysql_variables=
     monitor_read_only_timeout=500
     monitor_read_only_max_timeout_count=3
     monitor_replication_lag_interval=2000
-    # Node 1 (yazıcı) okuma hostgroup'una (HG20) otomatik eklenmesin: okumalar yalnız Node 2'ye.
+    # Node 1 okuma hostgroup'una (HG20) monitor tarafından otomatik eklenmez; final sürümde
+    # 01_servers_users_rules.sql ile düşük ağırlıkla (Node 2: 2, Node 1: 1) elle eklenir (O-03).
     monitor_writer_is_also_reader=false
 }

@@ -5,7 +5,7 @@ from flask import Blueprint, abort, flash, redirect, render_template, request, u
 
 from . import db
 from .auth import login_required
-from .reports import REPORTS
+from .reports import REPORTS, cached
 
 bp = Blueprint("views", __name__)
 
@@ -288,7 +288,10 @@ def submission_delete(submission_id):
 @bp.get("/raporlar")
 @login_required
 def reports():
-    return render_template("reports.html", reports=[dict(r, rows=db.query(r["sql"])) for r in REPORTS])
+    # Yazmadan sonraki 3 sn dışında raporlar ProxySQL sorgu önbelleğinden (10 sn) gelebilir
+    use_cache = not db.is_fresh()
+    return render_template("reports.html", reports=[
+        dict(r, rows=db.query(cached(r["sql"]) if use_cache else r["sql"])) for r in REPORTS])
 
 
 @bp.get("/denetim")

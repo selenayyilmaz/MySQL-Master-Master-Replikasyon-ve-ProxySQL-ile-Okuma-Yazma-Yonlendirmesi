@@ -1,0 +1,7 @@
+tarih=2026-12-19 22:39:08
+hedefler=baseline proxysql
+is_yukleri=oltp_read_only oltp_write_only oltp_read_write
+thread=1 4 8 16
+sure_sn=60 tablo=4 tablo_boyutu=100000 skip_trx=on
+mysql_image=mysql:8.4 proxysql_image=proxysql/proxysql:2.7.1
+host_cpu=16

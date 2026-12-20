@@ -17,7 +17,7 @@ bp = Blueprint("monitor", __name__)
 
 LAG_LIMIT = 2   # sn; proxysql/01_servers_users_rules.sql -> max_replication_lag ile aynı
 NODES = (
-    {"name": "Node 1", "role": "Yazıcı", "hostgroup": 10, "host": os.environ.get("NODE1_HOST", "172.28.0.11")},
+    {"name": "Node 1", "role": "Yazıcı + ikincil okuyucu", "hostgroup": "10, 20", "host": os.environ.get("NODE1_HOST", "172.28.0.11")},
     {"name": "Node 2", "role": "Okuyucu", "hostgroup": 20, "host": os.environ.get("NODE2_HOST", "172.28.0.12")},
 )
 
@@ -65,7 +65,8 @@ def _proxysql_status():
                         "FROM stats_mysql_connection_pool ORDER BY hostgroup")
             servers = cur.fetchall()
             cur.execute("SELECT hostgroup, digest_text, count_star, sum_time FROM stats_mysql_query_digest "
-                        "WHERE username = 'app_rw' AND hostgroup IN (10, 20) "
+                        # hostgroup -1: ProxySQL sorgu önbelleğinden yanıtlanan (veritabanına gitmeyen) sorgular
+                        "WHERE username = 'app_rw' AND hostgroup IN (10, 20, -1) "
                         # Oturum/transaction komutları sorgu dağılımını HG10 lehine çarpıtmasın
                         "AND digest_text NOT LIKE 'SET %' AND digest_text NOT IN ('BEGIN', 'COMMIT', 'ROLLBACK') ORDER BY count_star DESC")
             digests = cur.fetchall()
@@ -73,7 +74,7 @@ def _proxysql_status():
         return {"online": False, "error": str(err.args[-1])}
     finally:
         connection.close()
-    totals = {"10": 0, "20": 0}
+    totals = {"10": 0, "20": 0, "-1": 0}
     for row in digests:
         # ProxySQL istatistik sütunlarını metin olarak döndürür
         row["hostgroup"], row["count_star"] = int(row["hostgroup"]), int(row["count_star"])
